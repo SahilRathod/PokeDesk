@@ -1,21 +1,26 @@
 import Link from 'next/link';
-import {dex,pilot} from '@/domain/dex';
-import {Entries} from './entries';
-
+import { pilot, regions, numerals } from '@/domain/dex';
+import { Poster, Details } from './poster';
+import { RecentlyViewed } from './tools';
 export default function Home() {
-  return <>
-    <section className="hero">
-      <div className="eyebrow">National Pokédex · Generations I–IX</div>
-      <h1>PokeDesk</h1>
-      <form action="/pokedex">
-        <input aria-label="Name or number" name="q" placeholder="Search by name or number"/>
-        <button>Search</button>
-      </form>
-    </section>
-    <section className="content">
-      <div className="row"><h2>Featured Pokémon</h2>
-        <Link href="/pokedex">All {dex.length.toLocaleString('en-US')}</Link></div>
-      <Entries items={pilot}/>
-    </section>
-  </>;
+  return (
+    <>
+      <Poster s={pilot[0]} />
+      <Details s={pilot[0]} />
+      <section className="paper" aria-label="Discover more">
+        <RecentlyViewed />
+        <div className="block">
+          <h2>Browse by generation</h2>
+          <div className="regions">
+            {regions.map((name, i) => (
+              <Link key={name} href={'/pokedex?gen=' + (i + 1)}>
+                Gen {numerals[i]}
+                <strong>{name}</strong>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }
