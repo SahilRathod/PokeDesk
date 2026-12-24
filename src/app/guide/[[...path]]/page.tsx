@@ -90,7 +90,7 @@ export default async function Guide({ params, searchParams }: Props) {
       {kind === 'types' ? (
         <Chart initial={initial} key={initial.join('-')} />
       ) : kind === 'collection' ? (
-        <Collection />
+        <Collection key={args.gen} initialGen={/^[1-9]$/.test(args.gen) ? args.gen : ''} />
       ) : ['regions', 'games', 'encounters'].includes(kind) ? (
         <Places kind={kind} slug={slug} args={args} />
       ) : slug ? (
