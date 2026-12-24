@@ -13,6 +13,7 @@ import {
 } from '@/domain/field';
 import { Art } from '../../../art';
 import { Icon } from '../../../icons';
+import { pageInfo } from '../../../seo';
 import { Save } from '../../../desk';
 
 type Props = {
@@ -20,7 +21,17 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 export async function generateMetadata({ params }: Props) {
-  return { title: (getSpecies((await params).slug)?.name ?? 'Pokémon') + ' moves' };
+  const s = getSpecies((await params).slug);
+  if (!s) return { title: 'Moves unavailable', robots: { index: false } };
+  return pageInfo(
+    '/pokemon/' + s.slug + '/moves',
+    s.name + ' moves by game',
+    'Check how ' +
+      s.name +
+      ' learns each move, with machine numbers, move power and ability records for supported games.',
+    false,
+    s.id,
+  );
 }
 export default async function Moves({ params, searchParams }: Props) {
   const { slug } = await params;
