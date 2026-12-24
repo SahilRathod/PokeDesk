@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { types } from '@/domain/dex';
 import { Chart, Collection } from '../../field-controls';
 import { Directory, RecordDetail } from '../../catalog';
+import { pageInfo } from '../../seo';
 import { Places } from '../../places';
 
 const sections = [
@@ -16,16 +17,22 @@ const sections = [
   'encounters',
   'collection',
 ];
-const title = (key: string) => (key === 'types' ? 'Type chart' : key[0].toUpperCase() + key.slice(1));
+const title = (key: string) =>
+  key === 'types' ? 'Type chart' : key[0].toUpperCase() + key.slice(1);
 type Props = {
   params: Promise<{ path?: string[] }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 export async function generateMetadata({ params }: Props) {
   const { path = [] } = await params;
-  return {
-    title: (path.at(-1) ?? 'types').split('-').filter(Boolean).map(title).join(' ') + ' · Field guide',
-  };
+  const label = (path.at(-1) ?? 'types').split('-').filter(Boolean).map(title).join(' ');
+  const url = !path.length || path[0] === 'types' ? '/guide' : '/guide/' + path.join('/');
+  return pageInfo(
+    url,
+    label + ' · Field guide',
+    'Explore ' + label + ' and related Pokémon in the PokeDesk field guide.',
+    path[0] === 'collection',
+  );
 }
 export default async function Guide({ params, searchParams }: Props) {
   const { path = [] } = await params;
