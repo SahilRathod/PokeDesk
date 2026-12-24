@@ -4,7 +4,7 @@ A National Pokédex built with the Next.js App Router, React and TypeScript. Bro
 
 ## Run locally
 
-Use Node.js 24 and npm. The data snapshot and fonts are local. Preview artwork requires network access from the Next.js server. No database or key is required.
+Use Node.js 24 and npm. The data snapshot and fonts are local. Preview artwork requires network access from the Next.js server. Browsing and device-only progress need no credentials. Optional trainer accounts use a local SQLite file on the server.
 
 ```sh
 npm ci
@@ -15,6 +15,9 @@ Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English 
 
 | Try it locally | What to look for |
 | --- | --- |
+| [Trainer card](http://localhost:3000/me) | Choose a partner, open a region’s collection and review your team. |
+| [Art gallery](http://localhost:3000/gallery) | Browse 526 high-resolution illustrations by type or size. Open a print for the original pixels. |
+| [Largest prints](http://localhost:3000/gallery?size=3000&sort=largest) | Compare a fitted illustration with the 3,535 × 3,535 Skeledirge original. |
 | [Pokédex](http://localhost:3000/pokedex?type=Flying&gen=1) | Combine type, generation and name filters. Bookmark a result page. |
 | [Charizard](http://localhost:3000/pokemon/charizard) | Scroll from the poster to measurements, abilities, six base stats, defenses and evolution conditions. |
 | [Color comparison](http://localhost:3000/pokemon/charizard#colors) | Choose Split view and move the divider using touch, the mouse or the arrow keys. |
@@ -45,9 +48,22 @@ Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English 
 
 **My team** suggests up to three different type combinations. It prioritizes partners that resist attacks nobody on the remaining team resists, and shows shared weaknesses. With six members, use the selector to preview a replacement. Removing a member keeps its saved attacks. Attack suggestions add new super-effective coverage against single types and stop when a member has four moves. These are type-based suggestions across species. Check availability and game rules separately.
 
+## Trainer accounts and cloud sync
+
+Open the profile icon or **Trainer card** in the mobile menu. A pinned partner stays on the current device. Without a pin, the card features your lead, first favorite or Pikachu. Each regional meter links to that generation in Collection.
+
+You can keep using PokeDesk locally. To use cloud sync on an enabled server, select **Create passkey**. Keep that passkey accessible on your other devices. There is no email or password recovery. Export a backup before changing devices or clearing browser data.
+
+1. After registration, choose **Save to cloud**. Review the totals and roster before confirming. Signing in alone does not send local progress to the account.
+2. On another device, choose **Sign in** with the same passkey. **Use cloud copy** replaces local progress. **Use this device** replaces the saved copy. **Merge both** combines catches and favorites, preserves local move plans and fills open team slots from the cloud roster.
+3. Sync again after edits. **Refresh** reads the latest cloud copy. If another device has saved first, PokeDesk stops the stale write and loads the latest totals for review. Disconnect a linked backup file before cloud sync.
+4. **Sign out** leaves the local copy on the device. **Delete account** requires the same passkey and deletes the server record and active sessions. Remove any remaining passkey entry from the device’s password manager separately.
+
+The cloud record includes the same four progress fields as the export. The server also stores the randomly generated account identifier, public passkey information, save revision, timestamps and session records. Sessions expire after seven days. Browser theme, history, partner and artwork stay outside cloud progress. See [hosting and storage](#account-hosting) before enabling accounts on a shared server.
+
 ## Move progress between devices
 
-From **Collection** or **My team**, open **Backup & restore**. Download a JSON file with catches, favorites, team order and planned attacks, including saved moves for former team members. The file excludes recent views, motion settings and artwork. Progress stays in the current browser until you export or connect a file. Clearing site data removes local progress.
+From **Collection** or **My team**, open **Backup & restore**. Download a JSON file with catches, favorites, team order and planned attacks, including saved moves for former team members. The file excludes recent views, motion settings and artwork. Progress stays in the current browser until you export, connect a file or explicitly sync to your account. Clearing site data removes local progress.
 
 Choose **Restore file** to review all four totals and the resulting team before confirming. **Merge** keeps local move choices, combines collections and fills open team slots in file order. **Replace** adopts the file exactly, including empty lists. Import checks IDs, team size, possible damaging moves in Scarlet and Violet and the 512 KiB size limit.
 
@@ -100,6 +116,8 @@ For a source upgrade, review the new revision and update `SOURCE` in the importe
 
 ## Artwork and motion
 
+The [gallery](http://localhost:3000/gallery) filters the measured sources by minimum native size, type and ordering. Its 640-pixel thumbnails keep full PNGs off the initial page. Selecting a print requests the original. The gallery excludes sources below 1,280 pixels on either axis. The profile viewer can now open 50 originals above the previous 1,280-pixel cap, including 43 at 2,048 or above. If an original fails, the profile viewer labels its smaller preview. The viewer reports loaded dimensions. The inline poster remains capped to conserve bandwidth.
+
 The [artwork route](src/app/art/%5Bid%5D/route.ts) accepts known National IDs and fetches preview stills from [HybridShivam/Pokemon](https://github.com/HybridShivam/Pokemon) and [PokéAPI sprites](https://github.com/PokeAPI/sprites). Posters are sized for two source pixels per CSS pixel, up to 640 CSS pixels. Smaller sources render at a smaller size. If the upstream sources fail, text and data remain available. Alternate forms use the corresponding 475 × 475 artwork in portraits no larger than 186 CSS pixels. Third-party images are outside this repository.
 
 The server orders previews by measured dimensions. It uses 126 larger alternatives from the [cristobalmitchell artwork index](https://github.com/cristobalmitchell/pokedex/tree/b1327ba57ea030b1c3a799bafa987d7dbea0043d/images/large_images) and 12 larger PokéAPI portraits. [Source and usage notes](https://github.com/cristobalmitchell/pokedex/blob/b1327ba57ea030b1c3a799bafa987d7dbea0043d/DATA_LICENSE.md) describe third-party ownership and noncommercial research use. The project ships source references and size measurements only. The review for public use remains open. The image route shares in-flight requests, caches successful responses for one hour within a 32 MiB per-worker limit and leaves failures uncached.
@@ -133,18 +151,41 @@ Keep review files under `private/reviews/NNNN.json`, separate from public assets
 By default, builds request no indexing, disallow crawling in `/robots.txt` and leave `/sitemap.xml` empty. Keep private staging behind access controls. To test a self-contained server with Node.js 24, run the following after installing dependencies.
 
 ```sh
-npm run build:standalone
+npm run check:standalone
 node .next/standalone/server.js
 ```
 
-The bundle includes public files, static chunks and runtime dependencies. Copy the complete `.next/standalone` directory, including its nested `.next` folder, to a compatible host. Start `server.js` from that directory. Set `PORT` and `HOSTNAME` as needed. The image optimizer needs a writable cache. Remote previews need outbound access to raw.githubusercontent.com.
+The standalone check builds the package, starts a temporary copy with a disposable database, checks public and private routes, static files, origin handling and passkey options, then closes it. The bundle includes public files, static chunks and runtime dependencies. Copy the complete `.next/standalone` directory, including its nested `.next` folder, to a compatible host. Start `server.js` from that directory. Set `PORT` and `HOSTNAME` as needed. The image optimizer needs a writable cache. Remote previews need outbound access to raw.githubusercontent.com.
 
-For production, set **POKEDESK_ORIGIN** to the site's HTTPS origin without a path. Use `export POKEDESK_ORIGIN=https://your-domain.example` in a POSIX shell or `$env:POKEDESK_ORIGIN = "https://your-domain.example"` in PowerShell, replacing the example with the actual domain. The build embeds this public value. Rebuild after a domain change. The sitemap currently lists 4,654 public URLs. Favorites, My team and Collection stay excluded and request no indexing.
+For production, set **POKEDESK_ORIGIN** to the site's HTTPS origin without a path. Use `export POKEDESK_ORIGIN=https://your-domain.example` in a POSIX shell or `$env:POKEDESK_ORIGIN = "https://your-domain.example"` in PowerShell, replacing the example with the actual domain. The build embeds this public value. Rebuild after a domain change. The sitemap currently lists 4,655 public URLs. Trainer card, Favorites, My team and Collection stay excluded and request no indexing.
 
 1. Run `npm ci` with the lockfile. Supply all reviewed media and keep private reviews out of the public directory.
-2. Run `npm run release:check`. This checks the origin, tests, types, build and every local media pair with its review record. A failed check blocks release. The command does not publish the site.
-3. With the same environment and media, run `npm start` or build the standalone bundle above. Keep private review files out of the runtime image.
+2. Run `npm run release:check`. This checks the origin, tests, types, build, every local media pair with its review record and the standalone server. A failed check blocks release. The command does not publish the site.
+3. Run the checked standalone bundle from the same release. Keep private review files out of the runtime image.
 4. Test profile images, filters, private pages, canonical URLs, robots and the sitemap on private staging. Serve the approved build behind HTTPS.
+
+### Account hosting
+
+Use one long-running Node.js 24 server on a persistent filesystem. Keep the deployment hostname stable so the passkey remains usable. Development defaults to `http://localhost:3000`. In production, an unset or empty sync origin disables accounts. Enable them explicitly with the runtime variables below.
+
+| Variable | Purpose |
+| --- | --- |
+| `POKEDESK_SYNC_ORIGIN` | Exact browser HTTPS origin for passkeys and sync requests. Use HTTP only for localhost development and isolated checks. |
+| `POKEDESK_DATA_DIR` | Private, writable directory for `trainers.sqlite` and its journal files. Defaults to `private/sync` relative to the server working directory. Use a persistent path outside the build for deployment. |
+
+Keep SQLite and its backups private. Limit filesystem access to the app operator and service account. Take consistent SQLite backups and test a restore on a private copy. A disposable or multi-instance server needs a shared transactional store before enabling accounts. Use a reverse proxy with TLS, request limits and rate limits on `/api/trainer`. Never cache sync responses. Monitor `GET /health` for status 200. When sync is enabled it also checks that SQLite can begin a write transaction.
+
+### Optional Docker Compose deployment
+
+Build on Linux with Node.js 24 and the same architecture and glibc environment as the runtime container. Use the tested standalone output as the build context. For a private preview, run `npm run check:standalone`. For a public release, pass the full release check first. Then run from the repository root.
+
+```sh
+docker compose config
+docker compose up --build -d
+docker compose ps
+```
+
+Compose binds to loopback port 3000 and stores the account database in the `trainer-data` volume. Put the reverse proxy in front of the loopback listener. Pass the sync origin at runtime, keep the volume across upgrades and avoid deleting it when rolling back. The container only receives the standalone package. Do not add environment files, account databases or permission records to that directory.
 
 See the [roadmap](docs/roadmap.md) for release checks. The self-hosted subsets of Anton, Archivo and Mochiy Pop One include license notices in [public/fonts](public/fonts).
 

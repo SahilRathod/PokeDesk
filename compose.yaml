@@ -1,0 +1,19 @@
+services:
+  pokedesk:
+    build:
+      context: ./.next/standalone
+      dockerfile: ../../Dockerfile
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      POKEDESK_SYNC_ORIGIN: ${POKEDESK_SYNC_ORIGIN:-}
+    volumes:
+      - trainer-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  trainer-data:

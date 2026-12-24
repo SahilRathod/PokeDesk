@@ -13,10 +13,13 @@
     "test": "node --test tests/*.test.mjs",
     "media:check": "node media-check.mjs",
     "verify": "npm test && npm run typecheck && npm run media:check && npm run build",
-    "release:check": "node deploy.mjs --require-origin && npm run verify && node media-check.mjs all",
-    "build:standalone": "node deploy.mjs"
+    "release:check": "node deploy.mjs --require-origin && npm run verify && node media-check.mjs all && npm run check:standalone",
+    "build:standalone": "node deploy.mjs",
+    "check:standalone": "npm run build:standalone && node smoke.mjs"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
