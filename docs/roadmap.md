@@ -56,8 +56,28 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 4. Open Pikachu’s encounter page, select Red and find Viridian Forest. Check that Scarlet shows an explicit missing-data message.
 5. Mark a Pokémon as caught, add it to the team and select a damaging move. Reload to verify local progress.
 
+## Phase 4 · Artwork, motion and progress
+
+- [x] Measure all 1,025 preview stills and 1,011 indexed front GIFs. Keep small GIFs linked at their source.
+- [x] Add an artwork viewer with light and dark backgrounds, actual-pixel inspection, mobile swipes and keyboard navigation.
+- [x] Add an animated halo and offscreen pause. Remember the background motion preference.
+- [x] Illustrate collection progress with starter Pokémon from the selected generation.
+- [x] Export and restore catches, favorites, teams and moves. Preview merges and replacements.
+- [x] Allow opt-in saves to a selected local or cloud-synced file with external change detection.
+- [x] Add inventory, pilot and full release checks. Keep permission records outside the public tree.
+- [ ] Finish the media review. The remote stills include 501 below the full-size target. No indexed sprite meets the GIF target.
+- [ ] Verify approved pairs and download size on physical phones before public deployment.
+
+### Acceptance walkthrough
+
+1. Open Charizard. Inspect the poster on both backgrounds. Toggle actual size, close the viewer, then use ArrowRight and swipe back on a phone.
+2. Pause the scenery and reload. Confirm that it remains still. Check reduced motion before enabling effects manually.
+3. Mark a catch, choose a team member and add a move. Export from Collection. Review the totals and resulting team, merge, reload and check the move.
+4. With a disposable export on a supported browser, connect the file. Edit a catch, wait for saving to finish, and change the file elsewhere. Check that the next write pauses until you review it.
+5. Run the local and release checks in the [README](../README.md). Missing approvals must keep the release check from passing.
+
 ## Next milestones
 
-1. Complete the pilot media review and test approved assets on phones before public deployment.
+1. Obtain and review native media for the pilot, then expand to all species. Keep the public launch pending until the media checks pass.
 2. Extend conditional encounters, form-specific learnsets and historical move rules. Add shared-move comparisons for the other supported games.
-3. Add collection and team backup, then optional account sync. Existing users should be able to keep all progress local.
+3. Consider account-based cross-device sync after the storage and sign-in choices are settled. Preserve local-only use.
