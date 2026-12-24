@@ -18,6 +18,7 @@ def save(name, data):
     (HERE / (name + '.json')).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'))+'\n',encoding='utf8')
 
 species = json.loads((HERE/'species.json').read_text(encoding='utf8'))
+save('slugs', [entry['slug'] for entry in species])
 items, types, moves = map(names, ('items','types','moves'))
 forms = {r['id']:r['form_identifier'] for r in read('pokemon_forms')}
 # One representative route for each species. Some versions and regional forms differ.

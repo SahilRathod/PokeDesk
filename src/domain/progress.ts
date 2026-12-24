@@ -1,4 +1,4 @@
-import species from './species.json' with { type: 'json' };
+import species from './slugs.json' with { type: 'json' };
 
 export type Progress = {
   caught: number[];

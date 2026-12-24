@@ -58,13 +58,7 @@ export const regions = [
 export const homeRegion = (s: Species) =>
   s.id >= 899 && s.id <= 905 ? 'Hisui' : regions[s.generation - 1];
 
-export function validIds(input: unknown, limit = dex.length): number[] {
-  if (!Array.isArray(input)) return [];
-  return [...new Set(input.filter((id) => Number.isInteger(id) && id > 0 && id <= dex.length))].slice(
-    0,
-    limit,
-  );
-}
+export { validIds } from './ids.ts';
 export function familyStages(s: Species) {
   const family = dex.filter((x) => x.family === s.family);
   const stages: Species[][] = [];
@@ -92,7 +86,10 @@ export function coverage(members: Species[]) {
 export function effectiveness(move: string, targets: string[]) {
   const attack = types.indexOf(move);
   if (attack < 0 || targets.some((t) => !types.includes(t))) throw new RangeError('Unknown type');
-  return [...new Set(targets)].reduce((value, t) => value * chart.damage[attack][types.indexOf(t)], 1);
+  return [...new Set(targets)].reduce(
+    (value, t) => value * chart.damage[attack][types.indexOf(t)],
+    1,
+  );
 }
 
 export function offensiveCoverage(attacks: string[]) {

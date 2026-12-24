@@ -140,3 +140,34 @@ export function recordedGames(pid: number) {
   const match = new RegExp('(?:^|;)' + pid + ',');
   return games.filter((g) => match.test(source[g.id] ?? ''));
 }
+
+// Intersect by move ID. Each member may have multiple ways to learn the same move.
+export function comparisonMoves(ids: number[], group: number) {
+  const books = ids.map((id) => {
+    const book = new Map<number, Set<string>>();
+    for (const { id: mid, method } of movesIn(id, group)) {
+      if (!book.has(mid)) book.set(mid, new Set());
+      book.get(mid)!.add(method);
+    }
+    return book;
+  });
+  const missing = ids.filter((_, i) => !books[i].size);
+  if (missing.length || ids.length < 2) return { missing, shared: [] };
+  const shared = [...books[0].keys()]
+    .filter((mid) => books.every((book) => book.has(mid)))
+    .map((mid) => {
+      const { name, slug, type, kind, accuracy, power, pp } = moveAt(byMove.get(mid)!, group);
+      return {
+        name,
+        slug,
+        type,
+        kind,
+        accuracy,
+        power,
+        pp,
+        methods: books.map((b) => [...b.get(mid)!]),
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  return { missing, shared };
+}
