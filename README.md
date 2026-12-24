@@ -22,8 +22,11 @@ Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English 
 | [Form moves](http://localhost:3000/pokemon/charizard/moves?form=charizard-mega-x&game=ultra-sun) | Review abilities, methods and machines for Mega Charizard X. |
 | [Thunderstorms](http://localhost:3000/guide/encounters?species=pikachu&game=sword&filter=250) | Expand a record to see level ranges and conditions together. |
 | [Flamethrower](http://localhost:3000/pokemon/charizard/moves?game=violet&q=flamethrower) | Check the level 30 and TM125 entries. Each learning method has its own row. |
-| [Compare](http://localhost:3000/compare?ids=6,9) | Compare up to four species. Share the URL or save the selections to favorites. |
-| [My team](http://localhost:3000/team) | Pick six members and choose attacks to check offensive and defensive coverage. |
+| [Discover](http://localhost:3000/discover?type=Fire&gen=1&metric=speed&evolved=yes) | Find the fastest fully evolved Fire types in the first generation. |
+| [Similar to Charizard](http://localhost:3000/discover?like=charizard) | Find a close match from another family, then compare them. |
+| [Compare](http://localhost:3000/compare?ids=6,9) | Overlay up to four stat profiles, toggle chart lines, compare 18 defenses or copy a link. |
+| [Shared moves](http://localhost:3000/compare?ids=6,9&view=moves&game=sword) | Search for Protect and compare how each Pokémon learns it. Switch games to check the machine number. |
+| [My team](http://localhost:3000/team) | Set a lead, preview replacements and add suggested attacks to cover gaps. |
 | [Favorites](http://localhost:3000/me/favorites) | Search saved Pokémon and import or export a JSON backup. |
 | [Type chart](http://localhost:3000/guide) | Try Rock against Fire and Flying. Change the defense, then share the resulting URL. |
 | [Forms](http://localhost:3000/guide/forms/charizard-mega-x) | Compare Mega Charizard X with Charizard and follow its ability and Mega Stone. |
@@ -33,6 +36,14 @@ Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English 
 | [Regions](http://localhost:3000/guide/regions) | Open a region, choose a game and check its available data. |
 | [Encounters](http://localhost:3000/guide/encounters?species=pikachu&game=red) | Find places, methods and recorded level spans in a specific version. |
 | [Collection](http://localhost:3000/guide/collection) | See each generation’s starters, track catches and restore a backup. |
+
+## Explore and plan
+
+**Discover** ranks all 1,025 default varieties by one base stat or the sum of all six. Filter by generation, type and whether the species has a later evolution in this snapshot. On a profile, select **Find Pokémon like** to look beyond that evolution family. We add up the absolute differences in all six stats, subtract 40 points per shared type and put the smallest result first. Ties use National number.
+
+**Compare** supports all eight games below. The URL stores the Pokémon, game and tab. The base stats and defensive matchups use current default varieties. Ability slots and shared moves use the selected game pair. The shared list requires a recorded method for every selected Pokémon. A missing learnset is reported separately. Open a move for its full entry.
+
+**My team** suggests up to three different type combinations. It prioritizes partners that resist attacks nobody on the remaining team resists, and shows shared weaknesses. With six members, use the selector to preview a replacement. Removing a member keeps its saved attacks. Attack suggestions add new super-effective coverage against single types and stop when a member has four moves. These are type-based suggestions across species. Check availability and game rules separately.
 
 ## Move progress between devices
 
@@ -72,7 +83,7 @@ The [pinned PokéAPI snapshot](https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a
 | Brilliant Diamond and Shining Pearl | 493 | 24,927 |
 | Ultra Sun and Ultra Moon | 807 | 51,436 |
 
-All 1,025 species appear in at least one pair. A further 10,011 methods are linked to 106 alternate forms. The other 49 have no separate records in these game pairs. Missing form lists stay empty. The selected game controls learning methods, machines and the recorded history of power, PP and accuracy. Ability slots are reconstructed by generation for entries with learning records. Move effects and form stats are from the current snapshot. Comparison and team attack choices use Scarlet and Violet. Coverage uses type multipliers only. It ignores move-specific exceptions, abilities, held items and team legality.
+All 1,025 species appear in at least one pair. A further 10,011 methods are linked to 106 alternate forms. The other 49 have no separate records in these game pairs. Missing form lists stay empty. The selected game controls learning methods, machines and the recorded history of power, PP and accuracy. Ability slots are reconstructed by generation for entries with learning records. Move effects and form stats are from the current snapshot. Saved team attack choices use Scarlet and Violet. Coverage uses type multipliers only. It ignores move-specific exceptions, abilities, held items and team legality.
 
 The encounter explorer aggregates 45,798 records for default varieties across 41 game entries. A level span combines slots by game, species, subarea and method. Expand any of 20,356 conditional records to see the underlying combinations. Time, season and weather filters require an explicit match. Level spans narrow to the matching slots. Exact odds are not calculated. Missing data cannot establish that a Pokémon is unavailable.
 
@@ -85,7 +96,7 @@ python3 src/domain/import_guide.py /path/to/pokeapi/data/v2/csv
 npm test
 ```
 
-For a source upgrade, review the new revision and update `SOURCE` in the importer. Run with `--repin` to preview the differences, then add `--write` to accept them. Rebuild the evolution and Scarlet/Violet team snapshots using `python3 src/domain/build_data.py /path/to/pokeapi/data/v2/csv`. Review the changed files, run the checks and commit the data and importer together. To roll back a committed data refresh, use `git revert <refresh-commit>` and repeat the checks. The original National index and type chart remain separate snapshots.
+For a source upgrade, review the new revision and update `SOURCE` in the importer. Run with `--repin` to preview the differences, then add `--write` to accept them. Rebuild the compact slug index, evolution and Scarlet/Violet team snapshots using `python3 src/domain/build_data.py /path/to/pokeapi/data/v2/csv`. Review the changed files, run the checks and commit the data and importer together. To roll back a committed data refresh, use `git revert <refresh-commit>` and repeat the checks. The original National index and type chart remain separate snapshots.
 
 ## Artwork and motion
 
@@ -110,16 +121,30 @@ The [dimension snapshot](src/domain/media-sizes.json) contains one row per Natio
 npm run media:check
 node media-check.mjs report --details
 node media-check.mjs pilot
-npm run release:check
+node media-check.mjs all
 ```
 
-The report compares the best measured previews with local media. Pilot mode exits nonzero until the six pilot pairs pass. The full release check runs verification and requires all 1,025 local pairs with matching private approval records. The technical checks read dimensions, formats, frame counts and file hashes. They cannot authenticate a reviewer or approve a license.
+The report compares the best measured previews with local media. Pilot mode exits nonzero until the six pilot pairs pass. The full media check requires all 1,025 local pairs with matching private approval records. The technical checks read dimensions, formats, frame counts and file hashes. They cannot authenticate a reviewer or approve a license.
 
 Keep review files under `private/reviews/NNNN.json`, separate from public assets. Each JSON record contains numeric `speciesId` and `varietyId` matching the National ID, `reviewedBy`, `reviewedOn`, `visualApproved` and two objects named `poster` and `idle`. Both objects need a `source`, a private `permissionReference`, `approvedForWeb` and the lowercase `sha256` for the exact served file. Set the approval booleans only after review. The checker flags stray files or links inside `public/media`.
 
 ### Node deployment
 
-Use Node.js 24 with the lockfile. Supply reviewed media at build time, run `npm ci` and `npm run release:check`, and keep the checked public media with the resulting build. Serve with `npm start` behind an HTTPS reverse proxy. Keep private review files out of the public directory and runtime image. The image optimizer needs a writable cache. Remote previews need outbound access to raw.githubusercontent.com. Profile, guide and artwork routes require a server. Validate the routes and media on a private staging environment before making the site public. The release command checks readiness locally and does not deploy anything.
+By default, builds request no indexing, disallow crawling in `/robots.txt` and leave `/sitemap.xml` empty. Keep private staging behind access controls. To test a self-contained server with Node.js 24, run the following after installing dependencies.
+
+```sh
+npm run build:standalone
+node .next/standalone/server.js
+```
+
+The bundle includes public files, static chunks and runtime dependencies. Copy the complete `.next/standalone` directory, including its nested `.next` folder, to a compatible host. Start `server.js` from that directory. Set `PORT` and `HOSTNAME` as needed. The image optimizer needs a writable cache. Remote previews need outbound access to raw.githubusercontent.com.
+
+For production, set **POKEDESK_ORIGIN** to the site's HTTPS origin without a path. Use `export POKEDESK_ORIGIN=https://your-domain.example` in a POSIX shell or `$env:POKEDESK_ORIGIN = "https://your-domain.example"` in PowerShell, replacing the example with the actual domain. The build embeds this public value. Rebuild after a domain change. The sitemap currently lists 4,654 public URLs. Favorites, My team and Collection stay excluded and request no indexing.
+
+1. Run `npm ci` with the lockfile. Supply all reviewed media and keep private reviews out of the public directory.
+2. Run `npm run release:check`. This checks the origin, tests, types, build and every local media pair with its review record. A failed check blocks release. The command does not publish the site.
+3. With the same environment and media, run `npm start` or build the standalone bundle above. Keep private review files out of the runtime image.
+4. Test profile images, filters, private pages, canonical URLs, robots and the sitemap on private staging. Serve the approved build behind HTTPS.
 
 See the [roadmap](docs/roadmap.md) for release checks. The self-hosted subsets of Anton, Archivo and Mochiy Pop One include license notices in [public/fonts](public/fonts).
 
