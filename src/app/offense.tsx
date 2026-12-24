@@ -1,0 +1,124 @@
+'use client';
+import Link from 'next/link';
+import { useState, useEffect } from 'react';
+import { type Species, offensiveCoverage, types } from '@/domain/dex';
+import { learnset } from '@/domain/learnset';
+import { TypeIcon } from './icons';
+
+const storageKey = 'pokedesk.attack.v1';
+function choices(id: number) {
+  const options = learnset(id).filter((m) => m.category !== 'Status');
+  return Array.from(new Map(options.map((m) => [m.name, m])).values()).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+}
+export default function Offense({ members }: { members: Species[] }) {
+  const [saved, setSaved] = useState<Record<number, string[]>>({});
+  const [ready, setReady] = useState(false);
+  const [persistence, setPersistence] = useState(true);
+  useEffect(() => {
+    try {
+      const old = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+      if (old && typeof old === 'object' && !Array.isArray(old)) setSaved(old);
+    } catch {
+      setPersistence(false);
+    }
+    setReady(true);
+  }, []);
+  const plans = members.map((s) => {
+    const options = choices(s.id);
+    const selected = options
+      .filter((m) => Array.isArray(saved[s.id]) && saved[s.id].includes(m.name))
+      .slice(0, 4);
+    return { s, options, selected };
+  });
+  function change(id: number, names: string[]) {
+    const next = { ...saved, [id]: names };
+    setSaved(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      setPersistence(false);
+    }
+  }
+  const attacks = plans.flatMap((p) => p.selected.map((m) => m.type));
+  const coverage = offensiveCoverage(attacks);
+  return (
+    <section className="attackPlan">
+      <h2>Offensive coverage</h2>
+      <p className="hint">
+        Choose up to four damaging Scarlet &amp; Violet moves per member. Coverage uses move types
+        against single types, before abilities and special move effects.
+      </p>
+      <div className="planGrid">
+        {plans.map(({ s, options, selected }) => (
+          <div key={s.id}>
+            <div className="row">
+              <strong>{s.name}</strong>
+              <span className="label">{selected.length} / 4</span>
+            </div>
+            {options.length ? (
+              <select
+                aria-label={'Add move for ' + s.name}
+                value=""
+                disabled={!ready || selected.length >= 4}
+                onChange={(e) => {
+                  if (e.target.value) change(s.id, [...selected.map((m) => m.name), e.target.value]);
+                }}
+              >
+                <option value="">{selected.length === 4 ? 'Four moves selected' : 'Add move'}</option>
+                {options
+                  .filter((m) => !selected.includes(m))
+                  .map((m) => (
+                    <option value={m.name} key={m.name}>
+                      {m.name} · {m.type}
+                    </option>
+                  ))}
+              </select>
+            ) : (
+              <Link href={'/pokemon/' + s.slug + '/moves'} className="inlineLink">
+                No records here. Check other games.
+              </Link>
+            )}
+            <div className="chipRow">
+              {selected.map((m) => (
+                <button
+                  key={m.name}
+                  data-type={m.type}
+                  className="typeTag"
+                  aria-label={'Remove ' + m.name + ' from ' + s.name}
+                  onClick={() =>
+                    change(
+                      s.id,
+                      selected.filter((x) => x !== m).map((x) => x.name),
+                    )
+                  }
+                >
+                  {m.name} ×
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {!persistence && <p>Changes are available for this session only.</p>}
+      {attacks.length > 0 && (
+        <>
+          <p aria-live="polite">
+            <strong>{coverage.filter((c) => c.best > 1).length} of 18 types</strong> take super-effective
+            damage. Each number shows your best multiplier.
+          </p>
+          <div className="matchGrid">
+            {coverage.map((c) => (
+              <span data-type={c.type} key={c.type}>
+                <TypeIcon index={types.indexOf(c.type)} />
+                {c.type}
+                <b data-value={c.best}>{c.best}×</b>
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

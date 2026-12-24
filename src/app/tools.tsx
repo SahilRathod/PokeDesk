@@ -1,4 +1,5 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -51,7 +52,12 @@ export function Favorites() {
   return (
     <section className="paper page">
       <span className="label accent">{persistent ? 'Saved on this device' : 'Session only'}</span>
-      <h1>Favorites</h1>
+      <div className="row toolTitle">
+        <h1>Favorites</h1>
+        <Link className="textlink" href="/guide/collection">
+          My collection <Icon name="right" />
+        </Link>
+      </div>
       {!ready ? (
         <p>Opening favorites…</p>
       ) : (
@@ -278,6 +284,7 @@ export function Compare({ ids, moves }: { ids: number[]; moves: string[] | null 
     </section>
   );
 }
+const Offense = dynamic(() => import('./offense'));
 export function Team() {
   const { team, ready, pick, update, persistent, say } = useDesk();
   const members = team.map((n) => dex[n - 1]);
@@ -333,6 +340,7 @@ export function Team() {
           ))}
         </div>
       )}
+      {members.length > 0 && <Offense members={members} />}
       <h2>Defensive coverage</h2>
       {!team.length ? (
         <p>Choose a Pokémon to see which types your team can resist.</p>

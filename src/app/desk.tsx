@@ -6,7 +6,7 @@ import { dex, search, number, validIds, getSpecies, type Species } from '@/domai
 import { Icon, type IconName } from './icons';
 import { Art } from './art';
 
-type Lists = { favorites: number[]; team: number[]; recent: number[] };
+type Lists = { caught: number[]; favorites: number[]; team: number[]; recent: number[] };
 type Selection = { title: string; omit?: number[]; onPick?: (s: Species) => void };
 type Desk = Lists & {
   ready: boolean;
@@ -16,11 +16,12 @@ type Desk = Lists & {
   say: (message: string) => void;
 };
 const keys = {
+  caught: 'pokedesk.caught.v1',
   favorites: 'pokedesk.favorites.v2',
   team: 'pokedesk.team.v1',
   recent: 'pokedesk.recent.v1',
 };
-const empty: Lists = { favorites: [], team: [], recent: [] };
+const empty: Lists = { caught: [], favorites: [], team: [], recent: [] };
 const Context = createContext<Desk | null>(null);
 export function useDesk() {
   return useContext(Context)!;
@@ -56,7 +57,12 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
           return [];
         }
       }
-      setLists({ favorites: load('favorites'), team: load('team', 6), recent: load('recent', 8) });
+      setLists({
+        caught: load('caught'),
+        favorites: load('favorites'),
+        team: load('team', 6),
+        recent: load('recent', 8),
+      });
       setReady(true);
     };
     const keydown = (e: KeyboardEvent) => {
@@ -195,6 +201,7 @@ function Picker({ options, close }: { options: Selection; close: () => void }) {
 
 const links: [string, string, IconName][] = [
   ['/pokedex', 'Pokédex', 'grid'],
+  ['/guide', 'Field guide', 'book'],
   ['/compare', 'Compare', 'compare'],
   ['/team', 'My team', 'team'],
   ['/me/favorites', 'Favorites', 'heart'],
@@ -222,7 +229,9 @@ export function Header() {
           <Link
             key={url}
             href={url}
-            aria-current={path === url ? 'page' : undefined}
+            aria-current={
+              path === url || (url === '/guide' && path.startsWith('/guide/')) ? 'page' : undefined
+            }
             onClick={() => setOpen(false)}
           >
             <Icon name={icon} size={18} />
@@ -334,6 +343,27 @@ export function TeamToggle({ s }: { s: Species }) {
     >
       <Icon name={has ? 'check' : 'add'} />
       {has ? 'Remove from team' : 'Add to team'}
+    </button>
+  );
+}
+
+export function Catch({ s, compact = false }: { s: Species; compact?: boolean }) {
+  const { caught, ready, update, say } = useDesk();
+  const found = caught.includes(s.id);
+  return (
+    <button
+      type="button"
+      className={'button catch ' + (found ? '' : 'outline')}
+      disabled={!ready}
+      aria-label={(found ? 'Unmark ' : 'Mark ') + s.name + ' as caught'}
+      aria-pressed={found}
+      onClick={() => {
+        update('caught', found ? caught.filter((id) => id !== s.id) : [s.id, ...caught]);
+        say(s.name + (found ? ' removed from collection' : ' marked as caught'));
+      }}
+    >
+      <Icon name={found ? 'check' : 'ball'} size={17} />
+      {found ? 'Caught' : compact ? 'Catch' : 'Mark caught'}
     </button>
   );
 }

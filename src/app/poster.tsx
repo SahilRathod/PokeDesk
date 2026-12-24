@@ -16,6 +16,7 @@ import conditions from '@/domain/evolution.json';
 import { Icon } from './icons';
 import { Badges } from './entries';
 import { Art } from './art';
+import { AbilityLinks, ProfileLinks } from './field-links';
 import { Save, TeamToggle } from './desk';
 import { Scenery } from './scenery';
 import { Effects } from './effects';
@@ -177,7 +178,15 @@ export function Details({ s }: { s: Species }) {
         ].map(([label, value]) => (
           <div key={label}>
             <dt className="label">{label}</dt>
-            <dd>{value}</dd>
+            <dd>
+              {label === 'Abilities' ? (
+                <AbilityLinks names={s.abilities} />
+              ) : label === 'Hidden ability' ? (
+                <AbilityLinks names={s.hidden} />
+              ) : (
+                value
+              )}
+            </dd>
           </div>
         ))}
       </dl>
@@ -225,6 +234,7 @@ export function Details({ s }: { s: Species }) {
           <p className="hint">Incoming damage before abilities and held items.</p>
         </article>
       </div>
+      <ProfileLinks s={s} />
       <Evolution s={s} />
       <aside className="note">
         <Icon name="ball" size={44} />

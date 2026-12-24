@@ -1,0 +1,822 @@
+/* Chapter navigation */
+@media (min-width: 921px) {
+  header nav {
+    margin-left: 1vw;
+    gap: clamp(16px, 1.7vw, 38px);
+  }
+  header nav a {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 921px) and (max-width: 1230px) {
+  header nav a svg,
+  .searchButton span,
+  .searchButton kbd {
+    display: none;
+  }
+  header nav {
+    margin-left: 0;
+  }
+  .searchButton {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+.inlineLink {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+.inlineLink:hover {
+  color: var(--red);
+}
+.guide {
+  padding-top: 0;
+}
+.guideNav {
+  display: flex;
+  gap: clamp(10px, 1.65vw, 32px);
+  flex-wrap: wrap;
+  row-gap: 0;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-block: 9px;
+  margin: 0 0 clamp(24px, 3.25vw, 56px);
+}
+.guideNav a,
+.toggleGroup button,
+.typeSelect > span,
+.impact span,
+.speciesLinks small,
+.collectionList small {
+  font-size: clamp(0.68rem, 0.85vw, 0.88rem);
+  font-weight: 820;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.guideNav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+.guideNav a:is([aria-current], :hover) {
+  color: var(--red);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+.guide h1 {
+  font-size: clamp(3rem, 6.4vw, 7.4rem);
+  text-wrap: balance;
+}
+.guide .backIndex {
+  margin: -12px 0 16px;
+}
+.guide .label {
+  flex-wrap: wrap;
+}
+.guide .filters select,
+.moveHead + .filters select {
+  max-width: 100%;
+}
+.guideCount {
+  margin: 0 0 18px;
+}
+.guide .pages {
+  justify-content: center;
+}
+.profileGuide,
+.attackPlan,
+.recordSection {
+  border-top: 1px solid var(--line);
+}
+.profileGuide > .actions {
+  margin-top: 1.35rem;
+  gap: 1.65rem;
+}
+.profileGuide .toolTitle {
+  flex-wrap: wrap;
+}
+.recordSection {
+  margin-top: 2.25rem;
+  padding-top: 2rem;
+}
+.recordSection h2 {
+  margin-bottom: 1.15rem;
+}
+.recordIntro {
+  font-size: clamp(1.4rem, 2.1vw, 2.6rem);
+  font-weight: 690;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  max-width: 38em;
+  text-wrap: pretty;
+}
+.recordFacts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 1.65rem 0;
+  border-block: 1px solid var(--line);
+  gap: 1.2rem;
+  padding: 1.6rem 0;
+}
+.recordFacts dd {
+  font-size: clamp(1.12rem, 1.8vw, 2rem);
+  line-height: 1.1;
+  font-weight: 840;
+  margin-top: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.chipRow {
+  display: flex;
+  gap: 0.54rem;
+  flex-wrap: wrap;
+  margin-block: 1rem;
+}
+.chipRow .button {
+  min-height: 42px;
+  padding: 0.56rem 1rem;
+  font-size: 0.73rem;
+}
+/* Type studio */
+.battleBoard {
+  overflow: hidden;
+  border-radius: 1.2rem;
+  background: var(--ink);
+  margin-bottom: clamp(26px, 3.8vw, 55px);
+  color: var(--paper);
+}
+.showdown {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 28% 1fr;
+  text-align: center;
+  align-items: center;
+  justify-items: center;
+  background: linear-gradient(120deg, #aa1c13, #ed341e 55%, #be1b15);
+  padding: clamp(26px, 3.5vw, 65px) 1%;
+}
+.showdown:before,
+.showdown:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.showdown:before {
+  background: repeating-conic-gradient(from 4deg, #ffb05d28 0deg 4deg, transparent 4deg 10deg);
+  mask-image: radial-gradient(ellipse 50% 110% at 50% 50%, black 35%, transparent);
+}
+.showdown:after {
+  background: radial-gradient(circle at center, #591b1244 1px, transparent 1.1px);
+  background-size: 6px 6px;
+  mask-image: linear-gradient(15deg, black, transparent 70%);
+}
+.defender {
+  display: flex;
+  gap: clamp(10px, 2.2vw, 32px);
+  justify-content: center;
+}
+.typeMark {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.typeMark > div {
+  background: var(--type);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: clamp(70px, 9.65vw, 146px);
+  aspect-ratio: 1;
+  border: 4px solid var(--paper);
+  box-shadow:
+    0 0 0 2px #301510,
+    3px 7px 0 #3210039c;
+}
+.typeMark svg {
+  width: 54%;
+  height: 54%;
+  filter: drop-shadow(1px 2px #35161a40);
+}
+.typeMark strong {
+  font:
+    400 clamp(1.24rem, 2vw, 2.3rem)/1 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  text-shadow: 1px 2px #48141850;
+}
+.impact {
+  display: grid;
+  justify-items: center;
+}
+.impact strong {
+  font:
+    400 clamp(4rem, 9.8vw, 11rem)/1.12 Anton,
+    sans-serif;
+  letter-spacing: -0.04em;
+  rotate: -5deg;
+  text-shadow: 4px 6px #731a0e;
+  margin: 0.5rem 0 1rem;
+}
+.impact span {
+  letter-spacing: 0.15em;
+}
+.selectorBar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 22px 3.5%;
+  gap: 5%;
+}
+.typeSelect {
+  display: grid;
+  gap: 6px;
+}
+.typeSelect > span {
+  font-size: 0.68rem;
+  color: #efcbb2;
+}
+.typeSelect > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.typeSelect svg {
+  position: absolute;
+  left: 16px;
+  color: var(--type);
+  pointer-events: none;
+}
+.typeSelect select {
+  background: var(--paper);
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 0 0.8rem 0 3rem;
+  font-weight: 800;
+}
+.typeSelect select:focus {
+  outline: 2px solid var(--paper);
+}
+.toggleGroup {
+  display: inline-flex;
+  border: 1px solid var(--ink);
+  border-radius: 40px;
+  overflow: hidden;
+  max-width: 100%;
+}
+.toggleGroup button {
+  padding: 0 1.2rem;
+  min-height: 44px;
+  flex: 1;
+}
+.toggleGroup button:focus-visible {
+  outline-offset: -4px;
+}
+.toggleGroup button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.matchGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1.2rem 0 2rem;
+}
+.matchGrid > * {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  font-weight: 780;
+  font-size: 0.96rem;
+}
+.matchGrid svg,
+.recordGrid .label svg,
+.formGrid .label svg {
+  color: color-mix(in srgb, var(--type) 87%, var(--ink));
+}
+.matchGrid b {
+  margin-left: auto;
+  padding: 0.25rem 0.4rem;
+  border-radius: 5px;
+  text-align: center;
+  font-size: 0.86em;
+  background: #edddc6;
+}
+.matchGrid button:is([aria-pressed='true'], :hover) {
+  background: #fffaf3;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  border-color: var(--ink);
+}
+.matchGrid [data-value='2'],
+.matchGrid [data-value='4'],
+.fullChart [data-value='2'] {
+  color: #fff;
+  background: #b72017;
+}
+.matchGrid [data-value='0.5'],
+.matchGrid [data-value='0.25'],
+.fullChart [data-value='0.5'] {
+  color: #fff;
+  background: #166754;
+}
+.matchGrid [data-value='0'],
+.fullChart [data-value='0'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.fullChart {
+  margin-top: 2rem;
+  padding: 1.5rem 0;
+  border-block: 1px solid var(--line);
+}
+.fullChart summary {
+  font-weight: 840;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+.fullChart .comparison {
+  max-height: 68svh;
+}
+.fullChart td,
+.fullChart th {
+  min-width: 64px;
+  padding: 3px;
+  font-size: 0.8rem;
+}
+.fullChart th {
+  padding: 10px;
+  background: #f9ecd9;
+}
+.fullChart th:first-child {
+  min-width: 84px;
+}
+.fullChart thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.fullChart thead th:first-child {
+  z-index: 3;
+}
+.fullChart button {
+  width: 100%;
+  height: 39px;
+  border-radius: 6px;
+  background: #f7e7d0;
+  font-weight: 800;
+}
+.fullChart button:hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+/* Linked records */
+.formGrid,
+.recordGrid,
+.speciesLinks,
+.collectionList,
+.planGrid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.formGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
+}
+.formGrid > a,
+.recordGrid > a,
+.speciesLinks > a,
+.collectionList > div,
+.planGrid > div {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.3rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.formGrid > a {
+  background:
+    radial-gradient(
+      circle at 50% 37%,
+      color-mix(in srgb, var(--type) 15%, var(--paper)) 0 36%,
+      transparent 36.5%
+    ),
+    linear-gradient(155deg, #fffcf755, transparent);
+}
+.formGrid > a > div {
+  height: 186px;
+  max-width: 186px;
+  margin: 0 auto 1.3rem;
+}
+.formGrid strong,
+.recordGrid strong {
+  display: block;
+  font:
+    400 clamp(1.42rem, 2vw, 2.3rem)/1.12 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  margin-top: 0.55rem;
+}
+.recordGrid > a {
+  padding: 1.6rem 2.6rem 1.6rem 1.5rem;
+  border-left: 5px solid var(--type);
+}
+.recordGrid > a > svg {
+  position: absolute;
+  right: 1rem;
+  top: 1.6rem;
+}
+.recordGrid > a > span:last-of-type {
+  display: block;
+  color: var(--muted);
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+.recordGrid > a:hover,
+.formGrid > a:hover,
+.speciesLinks > a:hover {
+  border-color: var(--ink);
+  background-color: #fffcf5;
+}
+.formHero {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+}
+.formHero h1 {
+  font-size: clamp(3.5rem, 6vw, 7.5rem);
+}
+.formHero .badge {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.formImage {
+  width: 220px;
+  flex: none;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--type) 15%, var(--paper));
+  border-radius: 50%;
+  border: 1px solid var(--type);
+}
+.formImage img {
+  width: 186px;
+  height: 186px;
+}
+.speciesLinks > a,
+.collectionList > div,
+.collectionList a {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.speciesLinks > a,
+.collectionList > div {
+  padding: 0.6rem 1rem 0.6rem 0.75rem;
+  font-weight: 780;
+}
+.speciesLinks .art,
+.collectionList .art {
+  width: 60px;
+  height: 60px;
+  flex: none;
+}
+.speciesLinks small,
+.collectionList small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+.speciesLinks > a > svg,
+.collectionList button {
+  margin-left: auto;
+}
+.collectionMeter {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.55rem;
+  border-radius: 1rem;
+}
+.collectionMeter .row {
+  flex-wrap: wrap;
+  font-weight: 750;
+}
+.collectionMeter progress {
+  width: 100%;
+  accent-color: #ff4c30;
+  height: 1.4rem;
+  display: block;
+  margin-top: 0.8rem;
+}
+.collectionList .button {
+  min-height: 40px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.7rem;
+}
+.moreResults {
+  margin: 2rem auto;
+}
+.attackPlan {
+  padding: 2rem 0;
+  margin: 2rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.planGrid {
+  margin-bottom: 1.5rem;
+}
+.planGrid select {
+  width: 100%;
+  min-width: 0;
+  margin: 0.8rem 0 0;
+}
+.planGrid .chipRow {
+  margin-bottom: 0;
+}
+.planGrid .inlineLink {
+  display: block;
+  margin-top: 1rem;
+}
+.spotList article {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.spotList .label {
+  margin-bottom: 0.35rem;
+}
+.spotList article > a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1350px) {
+  .matchGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .collectionList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1080px) {
+  .guideNav {
+    justify-content: flex-start;
+    gap: 0 1.4rem;
+  }
+  .recordGrid,
+  .speciesLinks,
+  .planGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .matchGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .formGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .collectionList,
+  .planGrid {
+    grid-template-columns: 1fr;
+  }
+  .guideNav {
+    gap: 0 1rem;
+  }
+  .recordFacts,
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .formImage {
+    width: 182px;
+  }
+  .formImage img {
+    width: 160px;
+    height: 160px;
+  }
+  .selectorBar {
+    gap: 1rem;
+  }
+}
+@media (max-width: 730px) {
+  .guide {
+    padding-inline: 14px;
+  }
+  .guide h1 {
+    font-size: clamp(2.5rem, 10vw, 3.7rem);
+  }
+  .guideNav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 6px;
+    padding-block: 6px;
+    justify-items: start;
+  }
+  .guideNav a {
+    font-size: 0.66rem;
+    min-height: 35px;
+    letter-spacing: 0.02em;
+  }
+  .guide .toolTitle {
+    gap: 0.4rem;
+  }
+  .guide .toolTitle h2 {
+    width: 100%;
+  }
+  .guide .toggleGroup {
+    margin: 0.5rem 0;
+  }
+  .toggleGroup button {
+    padding: 0 0.8rem;
+    font-size: 0.66rem;
+    min-height: 40px;
+  }
+  .recordGrid,
+  .speciesLinks {
+    grid-template-columns: 1fr;
+  }
+  .recordGrid > a {
+    padding: 1.2rem 2.6rem 1.2rem 1.1rem;
+  }
+  .formHero {
+    flex-direction: column;
+    align-items: start;
+    gap: 1rem;
+  }
+  .formImage {
+    align-self: center;
+  }
+  .formGrid {
+    gap: 0.6rem;
+  }
+  .formGrid > a {
+    padding: 0.65rem;
+  }
+  .formGrid > a > div {
+    height: 110px;
+    margin-bottom: 0.9rem;
+  }
+  .formGrid strong {
+    font-size: 1.2rem;
+  }
+  .formGrid .label {
+    font-size: 0.61rem;
+    gap: 0.18rem;
+  }
+  .formGrid .label svg {
+    display: none;
+  }
+  .formGrid .label {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .formGrid .label,
+  .profileGuide > .actions {
+    letter-spacing: 0.02em;
+  }
+  .profileGuide > .actions {
+    gap: 0 1.2rem;
+  }
+  .collectionList > div,
+  .collectionList a {
+    gap: 0.55rem;
+  }
+  .collectionList > div {
+    padding: 0.5rem 0.65rem;
+  }
+  .collectionList .art {
+    width: 44px;
+    height: 44px;
+  }
+  .collectionList .button {
+    font-size: 0.64rem;
+    padding: 0 0.55rem;
+  }
+  .spotList article {
+    grid-template-columns: 1fr 1fr;
+    font-size: 0.9rem;
+  }
+  .spotList article > div:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .spotList .label {
+    font-size: 0.68rem;
+  }
+  .showdown {
+    padding: 30px 1%;
+    grid-template-columns: 28% 33% 39%;
+  }
+  .typeMark > div {
+    border-width: 2px;
+    width: min(13vw, 66px);
+    box-shadow:
+      0 0 0 1px #301510,
+      1px 4px 0 #3210039c;
+  }
+  .defender {
+    gap: 0.45rem;
+  }
+  .typeMark strong {
+    font-size: 0.89rem;
+  }
+  .impact strong {
+    font-size: clamp(2.6rem, 11vw, 4rem);
+    margin: 0.35rem 0 0.6rem;
+    text-shadow: 2px 3px #731a0e;
+  }
+  .impact span {
+    font-size: 0.55rem;
+    letter-spacing: 0.09em;
+  }
+  .selectorBar {
+    gap: 0.42rem;
+    padding: 0.86rem 0.64rem;
+  }
+  .typeSelect select {
+    padding: 0 0.3rem;
+    font-size: 0.83rem;
+    min-height: 40px;
+  }
+  .typeSelect svg {
+    display: none;
+  }
+  .typeSelect > span {
+    font-size: 0.6rem;
+    letter-spacing: 0;
+  }
+  .matchGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.36rem;
+  }
+  .matchGrid > * {
+    padding: 0.6rem 0.5rem;
+    gap: 0.36rem;
+    font-size: 0.84rem;
+  }
+  .matchGrid b {
+    padding: 0.24rem 0.32rem;
+  }
+  .moveHead + .filters select {
+    flex: 1 1 100%;
+  }
+  .moveHead + .filters button {
+    flex: 1 1 100%;
+  }
+  .guide .filters select {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .guideNav a {
+    font-size: 0.6rem;
+  }
+  .typeSelect > span {
+    font-size: 0.53rem;
+  }
+  .typeSelect select {
+    font-size: 0.72rem;
+    padding: 0;
+  }
+  .typeMark strong {
+    font-size: 0.72rem;
+  }
+  .matchGrid > * {
+    font-size: 0.76rem;
+    padding: 0.55rem 0.36rem;
+  }
+  .matchGrid svg {
+    height: 13px;
+    width: 13px;
+  }
+  .collectionList .art {
+    width: 36px;
+    height: 36px;
+  }
+  .collectionList > div {
+    font-size: 0.82rem;
+  }
+  .collectionList .button svg {
+    display: none;
+  }
+  .toggleGroup button {
+    padding: 0 0.56rem;
+    letter-spacing: 0;
+  }
+}
