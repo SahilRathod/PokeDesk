@@ -1,4 +1,5 @@
 // Server-side only. Send just the selected page to the client.
+import details from './details.json' with { type: 'json' };
 import guide from './guide.json' with { type: 'json' };
 import methods from './methods.json' with { type: 'json' };
 import encounters from './encounters.json' with { type: 'json' };
@@ -30,6 +31,30 @@ const codes: Record<string, string> = {
   R: 'Reminder',
   '0': 'On evolution',
 };
+type AbilitySet = { abilities: string[]; hidden: string[] };
+type MoveChange = Partial<Pick<Move, 'power' | 'accuracy' | 'pp'>>;
+const history: Record<string, Record<string, MoveChange>> = details.history;
+const overrides: Record<string, Record<string, AbilitySet>> = details.overrides;
+const paths: Record<string, { group: number; action: string; details: string[] }[]> = details.paths;
+
+export function evolutionMethods(id: number) {
+  return (paths[id] ?? []).map(({ group, ...method }) => ({
+    ...method,
+    game: pairName(group),
+    slug: games.find((g) => g.group === group)?.slug,
+  }));
+}
+export function moveAt(move: Move, group: number): Move {
+  const change = history[group]?.[move.id];
+  return change ? { ...move, ...change } : move;
+}
+export function abilitiesAt(
+  entry: AbilitySet & { id: number },
+  group: number,
+): AbilitySet | undefined {
+  if (!hasMoves(entry.id, group)) return;
+  return overrides[group]?.[entry.id] ?? { abilities: entry.abilities, hidden: entry.hidden };
+}
 export function hasMoves(id: number, group: number) {
   return Boolean(lists[group]?.[id]);
 }
@@ -38,7 +63,7 @@ export function movesIn(id: number, group: number) {
   if (!data) return [];
   return data.split(' ').map((row) => {
     const [num, code] = row.split('-');
-    const move = byMove.get(Number(num))!;
+    const move = moveAt(byMove.get(Number(num))!, group);
     const method = code.startsWith('T') ? code : (codes[code] ?? 'Level ' + code);
     return { ...move, method };
   });
@@ -60,13 +85,43 @@ const locations: Record<string, string[]> = encounters.areas;
 const encounterMethods: Record<string, string> = encounters.methods;
 const source: Record<string, string> = encounters.versions;
 export const hasSpots = (id: number) => Boolean(source[id]);
-export function spots(game: number, species = 0) {
+const labels: Record<string, string> = Object.fromEntries(
+  Object.entries(encounters.labels).map(([key, name]) => [
+    key,
+    name
+      .replace(/^Time (\d\d) (\d\d) To (\d\d) (\d\d)$/, 'Time $1:$2–$3:$4')
+      .replace(/^Time Minute (\d\d) To (\d\d)$/, 'Time Minutes $1–$2'),
+  ]),
+);
+export const encounterFilters = Object.entries(labels).filter(([, label]) =>
+  /^(Weather|Season|Time) /.test(label),
+);
+export function slotDetails(rules: string) {
+  if (rules === '0') return [];
+  return rules.split('/').map((row) => {
+    const [lo, hi, list] = row.split(':');
+    const ids = list ? list.split('.') : [];
+    return { lo: +lo, hi: +hi, ids, labels: ids.map((id) => labels[id]) };
+  });
+}
+export function spots(game: number, species = 0, condition = '') {
   if (!source[game]) return [];
   return source[game]
     .split(';')
     .filter((r) => !species || r.startsWith(species + ','))
-    .map((row) => {
-      const [pid, area, method, lo, hi, flags] = row.split(',').map(Number);
+    .flatMap((row) => {
+      const cells = row.split(',');
+      const [pid, area, method] = cells.slice(0, 3).map(Number);
+      let lo = +cells[3],
+        hi = +cells[4],
+        rules = cells[5];
+      if (condition) {
+        const hits = slotDetails(rules).filter((v) => v.ids.includes(condition));
+        if (!hits.length) return [];
+        lo = Math.min(...hits.map((v) => v.lo));
+        hi = Math.max(...hits.map((v) => v.hi));
+        rules = hits.map((v) => [v.lo, v.hi, v.ids.join('.')].join(':')).join('/');
+      }
       const [place, region] = locations[area];
       return {
         game,
@@ -76,7 +131,8 @@ export function spots(game: number, species = 0) {
         method: encounterMethods[method],
         lo,
         hi,
-        conditional: Boolean(flags),
+        rules,
+        conditional: rules !== '0',
       };
     });
 }

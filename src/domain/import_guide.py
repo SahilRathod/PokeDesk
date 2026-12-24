@@ -221,16 +221,17 @@ for r in read("machines"):
         machines[group, mid] = machine
         machine_moves[iid].append([group, mid, machine])
 sets = {i: defaultdict(list) for i in (25, 20, 23, 18)}
+form_ids = {f["id"] for f in forms}
 move_ids = set()
 for r in read("pokemon_moves"):
     group, pid, mid = (int(r[k]) for k in ("version_group_id", "pokemon_id", "move_id"))
-    if group not in sets or pid > 1025:
+    if group not in sets or (pid > 1025 and pid not in form_ids):
         continue
     method = {"1": r["level"], "2": "E", "3": "U", "4": machines.get((group, mid), "M"),
               "6": "B", "10": "F", "11": "Z", "13": "R"}[r["pokemon_move_method_id"]]
     sets[group][pid].append(f"{mid}-{method}")
     move_ids.add(mid)
-assert set().union(*sets.values()) == set(range(1, 1026))
+assert set(range(1, 1026)) <= set().union(*sets.values())
 move_names = english("move_names")
 move_effects = english("move_effect_prose", "short_effect")
 moves = []
@@ -278,8 +279,11 @@ for i, r in table("location_areas").items():
     areas[i] = [area, regions.get(int(loc["region_id"] or 0), "")]
 slots = table("encounter_slots")
 methods = index("encounter_methods")
-conditions = {r["encounter_id"] for r in read("encounter_condition_value_map")}
-spans = {}
+condition_labels = index("encounter_condition_values")
+conditions = defaultdict(list)
+for r in read("encounter_condition_value_map"):
+    conditions[r["encounter_id"]].append(int(r["encounter_condition_value_id"]))
+spans = defaultdict(set)
 for r in read("encounters"):
     pid = int(r["pokemon_id"])
     if pid > 1025:
@@ -287,24 +291,130 @@ for r in read("encounters"):
     key = (int(r["version_id"]), pid, int(r["location_area_id"]),
            int(slots[int(r["encounter_slot_id"])]["encounter_method_id"]))
     lo, hi = int(r["min_level"]), int(r["max_level"])
-    a, b, c = spans.get(key, (lo, hi, 0))
-    spans[key] = (min(a, lo), max(b, hi), int(c or r["id"] in conditions))
+    spans[key].add((lo, hi, tuple(sorted(conditions.get(r["id"], ())))))
 records = defaultdict(list)
-for (version, pid, area, method), levels in sorted(spans.items()):
-    records[version].append(",".join(map(str, [pid, area, method, *levels])))
+for (version, pid, area, method), values in sorted(spans.items()):
+    # Keep conditions together per slot. Mixing them would invent time/weather combinations.
+    lo = min(v[0] for v in values)
+    hi = max(v[1] for v in values)
+    rules = "0"
+    if any(ids for _, _, ids in values):
+        rules = "/".join(f"{a}:{b}:" + ".".join(map(str, ids)) for a, b, ids in sorted(values))
+    records[version].append(",".join(map(str, [pid, area, method, lo, hi, rules])))
+
+# Each changelog entry gives the value BEFORE the change. Walk backwards in release order.
+history = {g: defaultdict(dict) for g in sets}
+order = {g: int(v["order"]) for g, v in groups.items()}
+for r in sorted(read("move_changelog"),
+                key=lambda r: order[int(r["changed_in_version_group_id"])], reverse=True):
+    for g in sets:
+        mid = int(r["move_id"])
+        if mid in move_ids and order[g] < order[int(r["changed_in_version_group_id"])]:
+            for key in ("power", "pp", "accuracy"):
+                if r[key]:
+                    history[g][mid][key] = r[key]
+
+# Past abilities specify the last generation in which a slot had this value.
+current = defaultdict(dict)
+for r in read("pokemon_abilities"):
+    current[int(r["pokemon_id"])][r["slot"]] = (r["is_hidden"], abilities[int(r["ability_id"])])
+past = sorted(read("pokemon_abilities_past"), key=lambda r: int(r["generation_id"]), reverse=True)
+overrides = {g: {} for g in sets}
+for g in sets:
+    slots_at = {}
+    for r in past:
+        pid = int(r["pokemon_id"])
+        if pid not in sets[g] or int(r["generation_id"]) < int(groups[g]["generation_id"]):
+            continue
+        values = slots_at.setdefault(pid, current[pid].copy())
+        if r["ability_id"]:
+            values[r["slot"]] = (r["is_hidden"], abilities[int(r["ability_id"])])
+        else:
+            values.pop(r["slot"], None)
+    for pid, values in slots_at.items():
+        ordered = [v for _, v in sorted(values.items())]
+        overrides[g][pid] = dict(abilities=[v for h, v in ordered if h == "0"],
+                                 hidden=[v for h, v in ordered if h == "1"])
+
+# Game groups are source references, not an exhaustive list of compatible versions.
+triggers = index("evolution_triggers")
+triggers.update({1: "Level up", 3: "Use an item", 4: "Evolve Nincada with an empty slot and a Poké Ball",
+                 8: "Land three critical hits in one battle", 9: "Take damage without fainting",
+                 10: "Level up in battle", 11: "Use an Agile Style move", 12: "Use a Strong Style move",
+                 13: "Take recoil damage without fainting", 14: "Use a move, then level up",
+                 15: "Defeat three wild leader Bisharp holding a Leader’s Crest, then level up",
+                 16: "Collect 999 Gimmighoul Coins, then level up", 17: "Use 400 Meltan Candy in Pokémon GO"})
+all_forms = table("pokemon_forms")
+natures = list(read("natures"))
+paths = defaultdict(list)
+for r in read("pokemon_evolution"):
+    target = int(r["evolved_species_id"])
+    trigger = int(r["evolution_trigger_id"])
+    group = int(r["version_group_id"])
+    action = triggers[trigger]
+    if r["trigger_item_id"]:
+        action = "Use " + item_names[int(r["trigger_item_id"])]
+    if r["minimum_level"]:
+        action += " at Lv. " + r["minimum_level"] + "+"
+    details = []
+    for k, prefix in [("required_pokemon_form_id", "From "), ("evolved_pokemon_form_id", "Into ")]:
+        if r[k]:
+            f = all_forms[int(r[k])]
+            if f["form_identifier"]:
+                details.append(prefix + pretty(f["identifier"]))
+    for k, names, prefix in [
+        ("region_id", regions, "Region: "), ("location_id", l_names, "At "),
+        ("held_item_id", item_names, "Hold "), ("known_move_id", move_names, "Know "),
+        ("known_move_type_id", types, "Know a move of type "), ("party_type_id", types, "Party type: "),
+        ("used_move_id", move_names, "Use "), ("gender_id", {1: "Female", 2: "Male"}, "")
+    ]:
+        if r[k]:
+            details.append(prefix + names[int(r[k])])
+    for k, prefix in [("party_species_id", "In party: "), ("trade_species_id", "Trade for ")]:
+        if r[k]:
+            details.append(prefix + pretty(pokemon[int(r[k])]["identifier"]))
+    for k, prefix in [("minimum_happiness", "Friendship "), ("minimum_beauty", "Beauty "),
+                      ("minimum_affection", "Affection "), ("minimum_damage_taken", "HP lost: "),
+                      ("minimum_move_count", "Uses: "), ("minimum_steps", "Walking steps: ")]:
+        if r[k]:
+            details.append(prefix + r[k] + "+")
+    for k, text in [("needs_overworld_rain", "Rain"), ("turn_upside_down", "Turn console upside down"),
+                    ("needs_multiplayer", "Multiplayer"), ("near_special_rock", "Near the special rock")]:
+        if r[k] == "1":
+            details.append(text)
+    if r["time_of_day"]:
+        details.append(pretty(r["time_of_day"]))
+    if r["relative_physical_stats"]:
+        details.append("Attack " + {"-1": "<", "0": "=", "1": ">"}[r["relative_physical_stats"]] + " Defense")
+    if r["nature_bitmask"]:
+        details.append("Nature: " + ", ".join(pretty(n["identifier"]) for n in natures
+                       if int(r["nature_bitmask"]) & (1 << (int(n["id"]) - 1))))
+    expr = r["condition_expression"]
+    if "SPIN" in expr:
+        if "SPIN_DIR" in expr:
+            details.append("Clockwise" if "SPIN_DIR 0" in expr else "Counterclockwise")
+        details.append(("Under " if "<" in expr else "At least ") +
+                       expr.split("SPIN_SEC ")[1].split()[0] + " seconds")
+    if r["percentage_chance"]:
+        details.append(r["percentage_chance"] + "% of individuals")
+    paths[target].append(dict(group=group, action=action, details=details))
+
 assert all(x[2] in areas and x[3] in methods for x in spans)
 for rows in (moves, items, forms, ability_list, games):
     assert len(set(x["slug"] for x in rows)) == len(rows)
 counts = dict(forms=len(forms), abilities=len(ability_list), items=len(items), moves=len(moves),
               games=len(games), encounterGames=len(records), encounters=len(spans),
-              learnMethods=sum(len(r) for s in sets.values() for r in s.values()))
+              learnMethods=sum(len(r) for s in sets.values() for pid, r in s.items() if pid <= 1025),
+              formMethods=sum(len(r) for s in sets.values() for pid, r in s.items() if pid in form_ids),
+              evolutions=sum(map(len, paths.values())))
 print("Previous", expected.get("counts"))
 print("Candidate", counts)
 outputs = {
+    "details.json": dict(history=history, overrides=overrides, paths=paths),
     "guide.json": dict(forms=forms, abilities=ability_list, items=items, moves=moves,
                        games=games, regions=list(regions.values())),
     "methods.json": {group: {pid: " ".join(values) for pid, values in s.items()} for group, s in sets.items()},
-    "encounters.json": dict(areas=areas, methods=methods, versions={k: ";".join(v) for k, v in records.items()}),
+    "encounters.json": dict(areas=areas, methods=methods, labels=condition_labels, versions={k: ";".join(v) for k, v in records.items()}),
     "guide-source.json": dict(revision=SOURCE, files=digests, counts=counts)
 }
 changed = []
