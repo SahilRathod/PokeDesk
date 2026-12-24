@@ -1,16 +1,19 @@
+import { forms } from '@/domain/field';
 import sharp from 'sharp';
 import { dex, number } from '@/domain/dex';
 
 const limit = 12 * 1024 * 1024;
 // Expose only known artwork IDs, never a caller-supplied origin or path.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const match = /^(poster|card)-([1-9]\d{0,3})$/.exec((await params).id);
-  if (!match || !dex[Number(match[2]) - 1]) return new Response(null, { status: 404 });
+  const match = /^(poster|card)-([1-9]\d{0,4})$/.exec((await params).id);
+  if (!match) return new Response(null, { status: 404 });
+  const form = match[1] === 'card' && forms.some((f) => f.id === Number(match[2]));
+  if (!form && !dex[Number(match[2]) - 1]) return new Response(null, { status: 404 });
   const id = Number(match[2]);
   const root = 'https://raw.githubusercontent.com/';
   const poster = root + 'HybridShivam/Pokemon/master/assets/imagesHQ/' + number(id) + '.png';
   const card = root + 'PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + id + '.png';
-  const sources = match[1] === 'poster' ? [poster, card] : [card, poster];
+  const sources = form ? [card] : match[1] === 'poster' ? [poster, card] : [card, poster];
   for (const url of sources) {
     try {
       const res = await fetch(url, {
