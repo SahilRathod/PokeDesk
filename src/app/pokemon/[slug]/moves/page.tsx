@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getSpecies, number } from '@/domain/dex';
-import { learnset } from '@/domain/learnset';
+import { movesIn, hasMoves, versions, pairName, machineFor } from '@/domain/field';
 import { Art } from '../../../art';
 import { Icon } from '../../../icons';
 import { Save } from '../../../desk';
@@ -18,11 +18,13 @@ export default async function Moves({ params, searchParams }: Props) {
   const s = getSpecies(slug);
   if (!s) notFound();
   const query = await searchParams;
-  const game = query.game === 'violet' ? 'violet' : 'scarlet';
+  const chosen = versions.find((v) => v.slug === query.game) ?? versions[0];
+  const game = chosen.slug;
   const q = typeof query.q === 'string' ? query.q.slice(0, 64).trim() : '';
   const path = '/pokemon/' + s.slug;
   if (slug !== s.slug) permanentRedirect(path + '/moves?' + new URLSearchParams({ game, q }));
-  const all = learnset(s.id);
+  const all = movesIn(s.id, chosen.group);
+  const alternatives = versions.filter((g) => g.group !== chosen.group && hasMoves(s.id, g.group));
   const filtered = all.filter((m) =>
     [m.name, m.type, m.method].some((field) => field.toLowerCase().includes(q.toLowerCase())),
   );
@@ -46,8 +48,11 @@ export default async function Moves({ params, searchParams }: Props) {
       </div>
       <form key={game + q} className="filters" action={path + '/moves'}>
         <select aria-label="Game" name="game" defaultValue={game}>
-          <option value="scarlet">Pokémon Scarlet</option>
-          <option value="violet">Pokémon Violet</option>
+          {versions.map((v) => (
+            <option key={v.id} value={v.slug}>
+              Pokémon {v.name}
+            </option>
+          ))}
         </select>
         <input
           type="search"
@@ -62,7 +67,7 @@ export default async function Moves({ params, searchParams }: Props) {
       </form>
       <div className="row">
         <h2>
-          {game} · {filtered.length} records
+          {chosen.name} · {filtered.length} records
         </h2>
         {q && (
           <Link className="textlink" href={path + '/moves?game=' + game}>
@@ -70,9 +75,28 @@ export default async function Moves({ params, searchParams }: Props) {
           </Link>
         )}
       </div>
-      <p className="hint">Scarlet and Violet share a move list. Each learning method has its own row.</p>
+      <p className="hint">
+        <Link className="inlineLink" href={'/guide/games/' + game}>
+          {pairName(chosen.group)}
+        </Link>{' '}
+        share a move list. Each learning method has its own row. Move stats use the current snapshot.
+      </p>
       {!all.length ? (
-        <p>No move data for this Pokémon in this version group. Availability is unconfirmed.</p>
+        <>
+          <p>No move data for this Pokémon in this version group. Availability is unconfirmed.</p>
+          <p className="hint">Look up this species in another game.</p>
+          <div className="actions">
+            {alternatives.map((g) => (
+              <Link
+                className="button outline"
+                key={g.id}
+                href={path + '/moves?game=' + g.slug + '&q=' + encodeURIComponent(q)}
+              >
+                {g.name}
+              </Link>
+            ))}
+          </div>
+        </>
       ) : !filtered.length ? (
         <p>No records match this search.</p>
       ) : (
@@ -88,14 +112,34 @@ export default async function Moves({ params, searchParams }: Props) {
             <tbody>
               {filtered.map((m, i) => (
                 <tr key={i}>
-                  <th scope="row">{m.name}</th>
-                  <td>{m.method}</td>
+                  <th scope="row">
+                    <Link
+                      prefetch={false}
+                      className="inlineLink"
+                      href={'/guide/moves/' + m.slug + '?game=' + game}
+                    >
+                      {m.name}
+                    </Link>
+                  </th>
+                  <td>
+                    {/^T[RM]/.test(m.method) && machineFor(m.id, chosen.group) ? (
+                      <Link
+                        prefetch={false}
+                        className="inlineLink"
+                        href={'/guide/items/' + machineFor(m.id, chosen.group)!.slug}
+                      >
+                        {m.method}
+                      </Link>
+                    ) : (
+                      m.method
+                    )}
+                  </td>
                   <td>
                     <span className="typeTag" data-type={m.type}>
                       {m.type}
                     </span>
                   </td>
-                  <td>{m.category}</td>
+                  <td>{m.kind}</td>
                   <td>{m.power || '—'}</td>
                   <td>{m.accuracy ? m.accuracy + '%' : '—'}</td>
                   <td>{m.pp || '—'}</td>
