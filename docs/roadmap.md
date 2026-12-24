@@ -65,7 +65,7 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 - [x] Export and restore catches, favorites, teams and moves. Preview merges and replacements.
 - [x] Allow opt-in saves to a selected local or cloud-synced file with external change detection.
 - [x] Add inventory, pilot and full release checks. Keep permission records outside the public tree.
-- [ ] Finish the media review. The remote stills include 501 below the full-size target. No indexed sprite meets the GIF target.
+- [ ] Finish the media review. The original stills included 501 below the full-size target. Phase 5 reduces this to 499. No indexed sprite meets the GIF target.
 - [ ] Verify approved pairs and download size on physical phones before public deployment.
 
 ### Acceptance walkthrough
@@ -76,8 +76,27 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 4. With a disposable export on a supported browser, connect the file. Edit a catch, wait for saving to finish, and change the file elsewhere. Check that the next write pauses until you review it.
 5. Run the local and release checks in the [README](../README.md). Missing approvals must keep the release check from passing.
 
+## Phase 5 · Interactive profiles and version history
+
+- [x] Add type-specific scenery for all 18 types, light and dark reading modes, mobile navigation and a sticky chapter bar.
+- [x] Compare regular and shiny portraits side by side or with a keyboard-accessible divider.
+- [x] Explore 702 evolution records, including regional alternatives, friendship, time, items and move requirements.
+- [x] Filter encounters by season, time and weather. Preserve the combination of conditions and levels for each slot.
+- [x] Link game-specific moves to 106 alternate forms. Include recorded changes to move values and ability slots.
+- [x] Improve 138 preview resolutions, cache repeated requests and verify the six pilot profiles.
+- [ ] Resolve the 499 undersized previews and review authorized full-resolution animations before public launch.
+
+### Acceptance walkthrough
+
+1. Open Charizard and enable dark mode. Jump to Colors and drag the divider. Refresh and check the theme.
+2. Open Gengar, choose Evolution and switch between Haunter and Gengar. Find the Linking Cord route.
+3. Open Mega Charizard X and choose Ultra Sun. Check Tough Claws and the 77 move records. Switch to Violet and check that missing records stay explicit.
+4. Compare Piplup’s hidden ability in Brilliant Diamond and Violet. Verify Recover has 10 PP in Sword and 5 in Violet.
+5. Search for Pikachu in Sword during a thunderstorm. Expand a record to see level-specific conditions.
+6. Check reduced motion on Charizard, Pikachu, Gengar, Rayquaza, Iron Valiant and Pecharunt. Run the media report separately from the permission check.
+
 ## Next milestones
 
 1. Obtain and review native media for the pilot, then expand to all species. Keep the public launch pending until the media checks pass.
-2. Extend conditional encounters, form-specific learnsets and historical move rules. Add shared-move comparisons for the other supported games.
+2. Add shared-move comparisons for the other supported games.
 3. Consider account-based cross-device sync after the storage and sign-in choices are settled. Preserve local-only use.
