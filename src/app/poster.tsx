@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { stageMedia } from '@/domain/media';
+import mediaSizes from '@/domain/media-sizes.json';
 import {
   dex,
   number,
@@ -41,6 +42,7 @@ function Neighbor({ s, prev = false }: { s: Species; prev?: boolean }) {
 export async function Poster({ s }: { s: Species }) {
   const folder = process.cwd() + '/public/media/' + number(s.id);
   const { custom, gif } = await stageMedia(folder);
+  const sprite = mediaSizes[s.id - 1].slice(2);
   const width = Math.min(1000, Math.max(460, s.name.length * 133));
   return (
     <section aria-label={s.name + ' poster'} className="poster" data-type={s.types[0]}>
@@ -73,7 +75,15 @@ export async function Poster({ s }: { s: Species }) {
             </svg>
           </h1>
           <div className="subject">
-            <Art hero id={s.id} key={s.id} custom={custom} gif={gif} />
+            <Art
+              hero
+              name={s.name}
+              sprite={sprite.length ? sprite : undefined}
+              id={s.id}
+              key={s.id}
+              custom={custom}
+              gif={gif}
+            />
           </div>
           <Neighbor prev s={dex[(s.id + dex.length - 2) % dex.length]} />
           <Neighbor s={dex[s.id % dex.length]} />

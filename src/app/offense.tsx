@@ -1,11 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useDesk } from './desk';
 import { type Species, offensiveCoverage, types } from '@/domain/dex';
 import { learnset } from '@/domain/learnset';
 import { TypeIcon } from './icons';
 
-const storageKey = 'pokedesk.attack.v1';
 function choices(id: number) {
   const options = learnset(id).filter((m) => m.category !== 'Status');
   return Array.from(new Map(options.map((m) => [m.name, m])).values()).sort((a, b) =>
@@ -13,18 +12,8 @@ function choices(id: number) {
   );
 }
 export default function Offense({ members }: { members: Species[] }) {
-  const [saved, setSaved] = useState<Record<number, string[]>>({});
-  const [ready, setReady] = useState(false);
-  const [persistence, setPersistence] = useState(true);
-  useEffect(() => {
-    try {
-      const old = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
-      if (old && typeof old === 'object' && !Array.isArray(old)) setSaved(old);
-    } catch {
-      setPersistence(false);
-    }
-    setReady(true);
-  }, []);
+  const { progress, restore, ready, persistent: persistence } = useDesk();
+  const saved = progress.attacks;
   const plans = members.map((s) => {
     const options = choices(s.id);
     const selected = options
@@ -34,12 +23,8 @@ export default function Offense({ members }: { members: Species[] }) {
   });
   function change(id: number, names: string[]) {
     const next = { ...saved, [id]: names };
-    setSaved(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      setPersistence(false);
-    }
+    if (!names.length) delete next[id];
+    restore({ ...progress, attacks: next });
   }
   const attacks = plans.flatMap((p) => p.selected.map((m) => m.type));
   const coverage = offensiveCoverage(attacks);
@@ -63,10 +48,13 @@ export default function Offense({ members }: { members: Species[] }) {
                 value=""
                 disabled={!ready || selected.length >= 4}
                 onChange={(e) => {
-                  if (e.target.value) change(s.id, [...selected.map((m) => m.name), e.target.value]);
+                  if (e.target.value)
+                    change(s.id, [...selected.map((m) => m.name), e.target.value]);
                 }}
               >
-                <option value="">{selected.length === 4 ? 'Four moves selected' : 'Add move'}</option>
+                <option value="">
+                  {selected.length === 4 ? 'Four moves selected' : 'Add move'}
+                </option>
                 {options
                   .filter((m) => !selected.includes(m))
                   .map((m) => (
@@ -105,8 +93,8 @@ export default function Offense({ members }: { members: Species[] }) {
       {attacks.length > 0 && (
         <>
           <p aria-live="polite">
-            <strong>{coverage.filter((c) => c.best > 1).length} of 18 types</strong> take super-effective
-            damage. Each number shows your best multiplier.
+            <strong>{coverage.filter((c) => c.best > 1).length} of 18 types</strong> take
+            super-effective damage. Each number shows your best multiplier.
           </p>
           <div className="matchGrid">
             {coverage.map((c) => (

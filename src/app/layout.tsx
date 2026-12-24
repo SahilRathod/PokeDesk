@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { DeskProvider, Header } from './desk';
 import './style.css';
 import './guide.css';
+import './studio.css';
 
 export const metadata: Metadata = {
   title: { default: 'PokeDesk · National Pokédex', template: '%s · PokeDesk' },

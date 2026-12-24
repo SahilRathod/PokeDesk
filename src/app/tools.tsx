@@ -3,8 +3,18 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { dex, number, validIds, coverage, statNames, search, total, type Species } from '@/domain/dex';
+import {
+  dex,
+  number,
+  validIds,
+  coverage,
+  statNames,
+  search,
+  total,
+  type Species,
+} from '@/domain/dex';
 import { Art } from './art';
+import { Backup } from './backup';
 import { Save, useDesk } from './desk';
 import { Entries, Badges } from './entries';
 import { Icon } from './icons';
@@ -40,7 +50,8 @@ export function Favorites() {
       const content = JSON.parse(await file.text());
       const input = Array.isArray(content) ? content : content?.favorites;
       const ids = validIds(input);
-      if (!Array.isArray(input) || !ids.length || input.some((n) => !ids.includes(n))) throw new Error();
+      if (!Array.isArray(input) || !ids.length || input.some((n) => !ids.includes(n)))
+        throw new Error();
       const merged = validIds([...favorites, ...ids]);
       update('favorites', merged);
       setQuery('');
@@ -150,8 +161,10 @@ export function Compare({ ids, moves }: { ids: number[]; moves: string[] | null 
   const members = ids.map((id) => dex[id - 1]);
   const rows = coverage(members);
   const shared = rows.filter((r) => r.weak > 1);
-  const set = (values: number[]) => router.push('/compare?ids=' + values.join(','), { scroll: false });
-  const add = () => pick({ title: 'Add to comparison', omit: ids, onPick: (s) => set([...ids, s.id]) });
+  const set = (values: number[]) =>
+    router.push('/compare?ids=' + values.join(','), { scroll: false });
+  const add = () =>
+    pick({ title: 'Add to comparison', omit: ids, onPick: (s) => set([...ids, s.id]) });
   const saved = Boolean(ids.length) && ids.every((n) => favorites.includes(n));
   return (
     <section className="paper page">
@@ -217,7 +230,9 @@ export function Compare({ ids, moves }: { ids: number[]; moves: string[] | null 
                     {vals.map((n, j) => (
                       <td
                         key={j}
-                        className={n === Math.max(...vals) && n !== Math.min(...vals) ? 'leader' : ''}
+                        className={
+                          n === Math.max(...vals) && n !== Math.min(...vals) ? 'leader' : ''
+                        }
                       >
                         {n}
                       </td>
@@ -298,12 +313,15 @@ export function Team() {
       </span>
       <div className="row toolTitle">
         <h1>My team</h1>
-        {team.length > 1 && (
-          <Link className="button" href={'/compare?ids=' + team.slice(0, 4).join(',')}>
-            <Icon name="compare" />
-            {team.length > 4 ? 'Compare first 4' : 'Compare team'}
-          </Link>
-        )}
+        <div className="actions">
+          <Backup />
+          {team.length > 1 && (
+            <Link className="button" href={'/compare?ids=' + team.slice(0, 4).join(',')}>
+              <Icon name="compare" />
+              {team.length > 4 ? 'Compare first 4' : 'Compare team'}
+            </Link>
+          )}
+        </div>
       </div>
       {!ready ? (
         <p>Loading your team…</p>

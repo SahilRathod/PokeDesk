@@ -5,10 +5,15 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { dex, search, number, validIds, getSpecies, type Species } from '@/domain/dex';
 import { Icon, type IconName } from './icons';
 import { Art } from './art';
+import { blank, decode, encode, progressKey, type Progress } from '@/domain/progress';
+import { useFileSync } from './file-sync';
 
 type Lists = { caught: number[]; favorites: number[]; team: number[]; recent: number[] };
 type Selection = { title: string; omit?: number[]; onPick?: (s: Species) => void };
 type Desk = Lists & {
+  progress: Progress;
+  restore: (data: Progress) => void;
+  sync: ReturnType<typeof useFileSync>;
   ready: boolean;
   persistent: boolean;
   update: (key: keyof Lists, ids: number[]) => void;
@@ -21,14 +26,22 @@ const keys = {
   team: 'pokedesk.team.v1',
   recent: 'pokedesk.recent.v1',
 };
-const empty: Lists = { caught: [], favorites: [], team: [], recent: [] };
+
 const Context = createContext<Desk | null>(null);
 export function useDesk() {
   return useContext(Context)!;
 }
 
 export function DeskProvider({ children }: { children: React.ReactNode }) {
-  const [lists, setLists] = useState(empty);
+  const [progress, setProgress] = useState(blank);
+  const [recent, setRecent] = useState<number[]>([]);
+  const sync = useFileSync(progress);
+  const lists = {
+    caught: progress.caught,
+    favorites: progress.favorites,
+    team: progress.team,
+    recent,
+  };
   const [ready, setReady] = useState(false);
   const [persistent, setPersistent] = useState(true);
   const [picker, pick] = useState<Selection | null>(null);
@@ -36,7 +49,13 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   useEffect(() => {
-    const read = () => {
+    const read = (event?: StorageEvent) => {
+      if (event && event.key !== null && event.key !== progressKey && event.key !== keys.recent)
+        return;
+      if (event?.key === keys.recent) {
+        setRecent(load('recent', 8));
+        return;
+      }
       function load(key: keyof Lists, limit?: number) {
         try {
           const existing = localStorage.getItem(keys[key]);
@@ -57,17 +76,34 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
           return [];
         }
       }
-      setLists({
-        caught: load('caught'),
-        favorites: load('favorites'),
-        team: load('team', 6),
-        recent: load('recent', 8),
-      });
+      setRecent(load('recent', 8));
+      try {
+        const stored = localStorage.getItem(progressKey);
+        if (stored !== null) setProgress(decode(stored));
+        else {
+          let attacks: Progress['attacks'] = {};
+          try {
+            const old = JSON.parse(localStorage.getItem('pokedesk.attack.v1') ?? '{}');
+            attacks = decode(encode({ ...blank, attacks: old })).attacks;
+          } catch {
+            /* Preserve other lists even if legacy moves are invalid. */
+          }
+          setProgress({
+            caught: load('caught'),
+            favorites: load('favorites'),
+            team: load('team', 6),
+            attacks,
+          });
+        }
+      } catch {
+        setPersistent(false);
+      }
       setReady(true);
     };
     const keydown = (e: KeyboardEvent) => {
       if (
         e.key === '/' &&
+        !document.querySelector('dialog[open]') &&
         !e.metaKey &&
         !e.ctrlKey &&
         !e.altKey &&
@@ -90,11 +126,21 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
     const timer = setTimeout(() => say(''), 2300);
     return () => clearTimeout(timer);
   }, [message]);
+  function restore(data: Progress) {
+    setProgress(data);
+    try {
+      localStorage.setItem(progressKey, encode(data));
+      setPersistent(true);
+    } catch {
+      setPersistent(false);
+    }
+  }
   function update(key: keyof Lists, values: number[]) {
     const ids = validIds(values, key === 'team' ? 6 : key === 'recent' ? 8 : undefined);
-    setLists((old) => ({ ...old, [key]: ids }));
+    if (key !== 'recent') return restore({ ...progress, [key]: ids });
+    setRecent(ids);
     try {
-      localStorage.setItem(keys[key], JSON.stringify(ids));
+      localStorage.setItem(keys.recent, JSON.stringify(ids));
     } catch {
       setPersistent(false);
     }
@@ -114,7 +160,14 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('hashchange', migrate);
   }, [path, ready, router]);
   return (
-    <Context.Provider value={{ ...lists, ready, persistent, update, pick, say }}>
+    <Context.Provider
+      value={{ ...lists, sync, progress, restore, ready, persistent, update, pick, say }}
+    >
+      {sync.issue && (
+        <div role="alert" className="syncWarning">
+          <Link href="/guide/collection">{sync.issue}</Link>
+        </div>
+      )}
       {children}
       {picker && <Picker options={picker} close={() => pick(null)} />}
       <div className="toast" role="status">
@@ -131,9 +184,16 @@ function Picker({ options, close }: { options: Selection; close: () => void }) {
   const { favorites, recent } = useDesk();
   const list = query.trim()
     ? search(query)
-    : validIds([...recent, ...favorites, 6, 25, 94, 9, 384, ...dex.slice(0, 28).map((s) => s.id)]).map(
-        (id) => dex[id - 1],
-      );
+    : validIds([
+        ...recent,
+        ...favorites,
+        6,
+        25,
+        94,
+        9,
+        384,
+        ...dex.slice(0, 28).map((s) => s.id),
+      ]).map((id) => dex[id - 1]);
   const matches = list.filter((s) => !options.omit?.includes(s.id)).slice(0, 24);
   function choose(s: Species) {
     close();
@@ -190,7 +250,11 @@ function Picker({ options, close }: { options: Selection; close: () => void }) {
           {matches.length === 0 && <p>No available Pokémon match that search.</p>}
         </div>
         {!options.onPick && (
-          <Link className="textlink" href={'/pokedex?q=' + encodeURIComponent(query)} onClick={close}>
+          <Link
+            className="textlink"
+            href={'/pokedex?q=' + encodeURIComponent(query)}
+            onClick={close}
+          >
             View all results <Icon name="right" />
           </Link>
         )}
@@ -289,7 +353,9 @@ export function Save({ s, stamp = false }: { s: Species; stamp?: boolean }) {
       disabled={!ready}
       className={stamp ? 'seal' : 'round save'}
       aria-pressed={saved}
-      aria-label={saved ? 'Remove ' + s.name + ' from favorites' : 'Add ' + s.name + ' to favorites'}
+      aria-label={
+        saved ? 'Remove ' + s.name + ' from favorites' : 'Add ' + s.name + ' to favorites'
+      }
       onClick={() => {
         update('favorites', saved ? favorites.filter((n) => n !== s.id) : [s.id, ...favorites]);
         say(s.name + (saved ? ' removed from favorites' : ' added to favorites'));

@@ -1,10 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { types, effectiveness, dex, number, search, numerals } from '@/domain/dex';
+import { types, effectiveness, dex, number, search, numerals, regions } from '@/domain/dex';
 import { Catch, useDesk } from './desk';
 import { TypeIcon, Icon } from './icons';
 import { Art } from './art';
+import { Backup } from './backup';
+import { Scenery } from './scenery';
 
 function TypeSelect({
   name,
@@ -150,7 +152,9 @@ export function Chart({ initial }: { initial: string[] }) {
       </div>
       <details className="fullChart">
         <summary>All 18 × 18 matchups</summary>
-        <p className="hint">Rows attack. Columns defend. Choose a cell to load its matchup above.</p>
+        <p className="hint">
+          Rows attack. Columns defend. Choose a cell to load its matchup above.
+        </p>
         <div className="comparison" tabIndex={0} role="region" aria-label="Full type chart">
           <table>
             <thead>
@@ -176,7 +180,9 @@ export function Chart({ initial }: { initial: string[] }) {
                           data-value={n}
                           onClick={() => {
                             select(a, d, '');
-                            document.querySelector('.battleBoard')?.scrollIntoView({ block: 'center' });
+                            document
+                              .querySelector('.battleBoard')
+                              ?.scrollIntoView({ block: 'center' });
                           }}
                         >
                           {n}×
@@ -205,21 +211,58 @@ export function Collection() {
   );
   const count = dex.filter((s) => !gen || String(s.generation) === gen);
   const complete = count.filter((s) => caught.includes(s.id)).length;
+  const starters = [
+    [1, 4, 7],
+    [152, 155, 158],
+    [252, 255, 258],
+    [387, 390, 393],
+    [495, 498, 501],
+    [650, 653, 656],
+    [722, 725, 728],
+    [810, 813, 816],
+    [906, 909, 912],
+  ];
+  const featured = starters[Number(gen || 1) - 1];
+  const region = gen ? regions[Number(gen) - 1] : 'National';
   return (
     <>
-      <h1>Collection</h1>
+      <div className="row toolTitle collectionTitle">
+        <h1>Collection</h1>
+        <Backup />
+      </div>
       <div className="collectionMeter">
-        <div className="row">
-          <span>{gen ? 'Gen ' + numerals[+gen - 1] : 'National Pokédex'}</span>
-          <b>
-            {complete} / {count.length} caught
-          </b>
+        <div className="sun" />
+        <Scenery />
+        <div className="meterDetail">
+          <span className="label">
+            <Icon name="ball" size={19} />
+            {region} {gen ? '· Gen ' + numerals[+gen - 1] : 'Pokédex'}
+          </span>
+          <div className="meterScore" aria-live="polite">
+            <strong>{complete}</strong> / {count.length} caught
+          </div>
+          <progress max={count.length} value={complete} aria-label="Collection progress" />
+          <div className="row">
+            <span>{((complete / count.length) * 100).toFixed(1)}% complete</span>
+            <span>{count.length - complete} left</span>
+          </div>
         </div>
-        <progress max={count.length} value={complete} aria-label="Collection progress" />
+        <div className="partners">
+          {featured.map((id) => (
+            <Link
+              prefetch={false}
+              key={id}
+              href={'/pokemon/' + dex[id - 1].slug}
+              aria-label={'View ' + dex[id - 1].name}
+            >
+              <Art id={id} />
+            </Link>
+          ))}
+        </div>
       </div>
       <p className="hint">
-        {persistent ? 'Saved on this device.' : 'This session only.'} Track one entry per species, across
-        all forms.
+        {persistent ? 'Saved on this device.' : 'This session only.'} Track one entry per species,
+        across all forms.
       </p>
       <div className="filters">
         <input
