@@ -38,7 +38,26 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 
 ## Phase 3 · Forms, versions and discovery
 
-1. Pin source revisions and add import comparisons and rollback. Prioritize missing move records and form-specific conditions.
-2. Add an interactive type chart and link moves and abilities to the profiles that use them.
-3. Add reviewed form pages, game and region indexes, and version-specific encounter records.
-4. Extend the team planner with offensive move coverage, collection tracking and optional cross-device sync.
+- [x] Pin the field guide source revision and input digests. Document comparisons and rollback in the [README](../README.md).
+- [x] Add an interactive 18-type chart, dual-type calculator and shareable matchup URLs.
+- [x] Connect 796 moves, 315 abilities and 1,245 items to their available species and game records.
+- [x] Show 97 Mega and 58 regional form records, including form artwork, stat changes, abilities and applicable Mega Stones.
+- [x] Offer move lists for eight games. Preserve missing coverage for each game pair.
+- [x] Link game and region indexes to 45,798 encounter summaries across 41 game entries.
+- [x] Track catches by generation and add a four-move offensive planner for each team member.
+- [ ] Expand form-specific requirements and resolve individual encounter conditions.
+- [ ] Offer optional cross-device sync after account and storage choices are settled.
+
+### Acceptance walkthrough
+
+1. Open Field guide and try Rock against Fire and Flying. Confirm that switching to Ground gives immunity, then remove Flying and check the new result.
+2. Find Mega Charizard X under Forms. Follow its stone back to the form and its ability to other users.
+3. Check Charizard’s Flamethrower in Violet and Sword. Confirm TM125 and TR02 lead to their respective machine entries.
+4. Open Pikachu’s encounter page, select Red and find Viridian Forest. Check that Scarlet shows an explicit missing-data message.
+5. Mark a Pokémon as caught, add it to the team and select a damaging move. Reload to verify local progress.
+
+## Next milestones
+
+1. Complete the pilot media review and test approved assets on phones before public deployment.
+2. Extend conditional encounters, form-specific learnsets and historical move rules. Add shared-move comparisons for the other supported games.
+3. Add collection and team backup, then optional account sync. Existing users should be able to keep all progress local.
