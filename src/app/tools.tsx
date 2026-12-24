@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   dex,
   number,
@@ -137,7 +137,15 @@ export function Favorites() {
   );
 }
 
-function Member({ s, remove }: { s: Species; remove: () => void }) {
+export function Member({
+  s,
+  remove,
+  children,
+}: {
+  s: Species;
+  remove: () => void;
+  children?: ReactNode;
+}) {
   return (
     <article className="member" data-type={s.types[0]}>
       <button className="round remove" onClick={remove} aria-label={'Remove ' + s.name}>
@@ -152,9 +160,11 @@ function Member({ s, remove }: { s: Species; remove: () => void }) {
         <strong>{s.name}</strong>
         <Badges types={s.types} />
       </Link>
+      {children}
     </article>
   );
 }
+
 export function Compare({ ids, moves }: { ids: number[]; moves: string[] | null }) {
   const { pick, update, favorites, say, ready } = useDesk();
   const router = useRouter();
