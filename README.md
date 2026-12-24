@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English or Japanese, or a National number such as #0006. On a phone, use the search icon.
+Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English or Japanese, or a National number such as #0006. On a phone, swipe across the poster to change Pokémon or use the search icon. On a keyboard, use the left and right arrows. Open the artwork with the expand button in the lower left.
 
 | Try it locally | What to look for |
 | --- | --- |
@@ -28,20 +28,30 @@ Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English 
 | [Items](http://localhost:3000/guide/items/thunder-stone) | Follow an evolution item, compare machines across games or filter recorded holders. |
 | [Regions](http://localhost:3000/guide/regions) | Open a region, choose a game and check its available data. |
 | [Encounters](http://localhost:3000/guide/encounters?species=pikachu&game=red) | Find places, methods and recorded level spans in a specific version. |
-| [Collection](http://localhost:3000/guide/collection) | Mark species as caught and filter the missing entries by generation. |
+| [Collection](http://localhost:3000/guide/collection) | See each generation’s starters, track catches and restore a backup. |
 
-The browser stores catches, attack choices, favorites, team members and recent visits on the current origin. The app reads the previous guide’s favorites on first use on that origin and keeps the old list intact. From another origin, import an array of National numbers or a file like `{"favorites":[6,25]}`. Imports merge with saved IDs. Only favorites are included in the JSON backup. Clearing site data removes local progress.
+## Move progress between devices
+
+From **Collection** or **My team**, open **Backup & restore**. Download a JSON file with catches, favorites, team order and planned attacks, including saved moves for former team members. The file excludes recent views, motion settings and artwork. Progress stays in the current browser until you export or connect a file. Clearing site data removes local progress.
+
+Choose **Restore file** to review all four totals and the resulting team before confirming. **Merge** keeps local move choices, combines collections and fills open team slots in file order. **Replace** adopts the file exactly, including empty lists. Import checks IDs, team size, possible damaging moves in Scarlet and Violet and the 512 KiB size limit.
+
+The older Favorites importer still accepts a list of National numbers or an object such as `{"favorites":[6,25]}`. Favorites imports merge IDs. The first progress edit copies the previous same-origin lists and move plans into a single versioned browser record. Older records are left in place.
+
+### Optional file sync
+
+Where the browser offers writable file handles, download a backup into a folder your device already syncs. Select **Connect file**, review the result, and grant permission to update that one file. The tab writes subsequent changes. It checks for other edits before a write, on window focus and every 30 seconds while visible. If syncing pauses, disconnect and open the updated file to review changes. Wait for **File connected** after the last edit and let the folder finish syncing before switching devices. Reloading or closing the tab ends the connection.
+
+Use one writer at a time. Your folder provider handles cloud transfer and conflict resolution. PokeDesk has no hosted account service. Use manual download and restore where file connections are unavailable.
 
 ## Run checks and build
 
 ```sh
-npm test
-npm run typecheck
-npm run build
+npm run verify
 npm start
 ```
 
-Tests cover data integrity, evolution families, type multipliers, selection limits, multiple move methods, missing data and local media validation. The build pre-renders six pilot profiles. Other valid species resolve on demand.
+The verification command runs tests, TypeScript, the media inventory and the production build. Tests cover progress restoration, file conflicts, data integrity, evolution families, type multipliers, selection limits, multiple move methods, missing data and local media validation. The build pre-renders six pilot profiles. Other valid species resolve on demand.
 
 ## Data scope
 
@@ -80,8 +90,28 @@ The [artwork route](src/app/art/%5Bid%5D/route.ts) accepts known National IDs an
 For reviewed local media, put an authorized `poster.png` and optional `idle.gif` in `public/media/NNNN/` before building. Use a zero-padded ID, such as `0006`. That directory is ignored by Git. Files placed there will be publicly served by the app. Keep private originals elsewhere.
 
 - The PNG must be at least 1,280 × 1,280. The player also requires a GIF with multiple frames at least that size.
-- Playback starts on request. Stop returns to the still. Without a qualifying pair the control is hidden.
-- The included 1,920 × 1,080 paper-fleck loop is a separate background effect. Pause it from the poster. Reduced motion and supported data-saving preferences disable automatic playback.
+- Playback starts on request. The poster remains visible while a GIF loads. Stopping, hiding the tab or scrolling away stops playback. A failed GIF can be retried.
+- The original 1,440 × 1,440 halo and 1,920 × 1,080 paper flecks are independent background loops. The pause control remembers your choice. Reduced motion and supported data-saving preferences disable automatic playback.
+- **View artwork** shows a fit or actual-pixel view with light and dark backgrounds. Its source link opens the corresponding original GIF on GitHub when indexed. Small sprites are never stretched into posters.
+
+### Artwork inventory and release checks
+
+The [dimension snapshot](src/domain/media-sizes.json) contains one row per National number in order. The first pair is the width and height of the [HQ PNG](https://github.com/HybridShivam/Pokemon/tree/master/assets/imagesHQ). The optional second pair is the logical canvas of the [front GIF](https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/other/showdown). The December 2026 review used PNG and GIF headers with the previously sampled files. Of 1,025 stills, 524 meet the 1,280-pixel target on both axes. Of 1,011 front GIFs, zero meet it. Fourteen species have no matching GIF in that index. The snapshot measures pixels only. It cannot establish native quality, animation content or permission. Upstream files may change.
+
+```sh
+npm run media:check
+node media-check.mjs report --details
+node media-check.mjs pilot
+npm run release:check
+```
+
+The report compares that snapshot with local media. Pilot mode exits nonzero until the six pilot pairs pass. The full release check runs verification and requires all 1,025 local pairs with matching private approval records. The technical checks read dimensions, formats, frame counts and file hashes. They cannot authenticate a reviewer or approve a license.
+
+Keep review files under `private/reviews/NNNN.json`, separate from public assets. Each JSON record contains numeric `speciesId` and `varietyId` matching the National ID, `reviewedBy`, `reviewedOn`, `visualApproved` and two objects named `poster` and `idle`. Both objects need a `source`, a private `permissionReference`, `approvedForWeb` and the lowercase `sha256` for the exact served file. Set the approval booleans only after review. The checker flags stray files or links inside `public/media`.
+
+### Node deployment
+
+Use Node.js 24 with the lockfile. Supply reviewed media at build time, run `npm ci` and `npm run release:check`, and keep the checked public media with the resulting build. Serve with `npm start` behind an HTTPS reverse proxy. Keep private review files out of the public directory and runtime image. The image optimizer needs a writable cache. Remote previews need outbound access to raw.githubusercontent.com. Profile, guide and artwork routes require a server. Validate the routes and media on a private staging environment before making the site public. The release command checks readiness locally and does not deploy anything.
 
 See the [roadmap](docs/roadmap.md) for release checks. The self-hosted subsets of Anton, Archivo and Mochiy Pop One include license notices in [public/fonts](public/fonts).
 
