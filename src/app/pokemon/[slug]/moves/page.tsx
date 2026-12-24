@@ -1,7 +1,16 @@
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getSpecies, number } from '@/domain/dex';
-import { movesIn, hasMoves, versions, pairName, machineFor } from '@/domain/field';
+import { AbilityLinks } from '../../../field-links';
+import {
+  forms,
+  abilitiesAt,
+  movesIn,
+  hasMoves,
+  versions,
+  pairName,
+  machineFor,
+} from '@/domain/field';
 import { Art } from '../../../art';
 import { Icon } from '../../../icons';
 import { Save } from '../../../desk';
@@ -18,26 +27,38 @@ export default async function Moves({ params, searchParams }: Props) {
   const s = getSpecies(slug);
   if (!s) notFound();
   const query = await searchParams;
-  const chosen = versions.find((v) => v.slug === query.game) ?? versions[0];
+  const variants = forms.filter((f) => f.base === s.id);
+  const variant = variants.find((f) => f.slug === query.form);
+  if (query.form && !variant) notFound();
+  const entry = variant ?? s;
+  const chosen =
+    versions.find((v) => v.slug === query.game) ??
+    (variant && versions.find((v) => hasMoves(entry.id, v.group))) ??
+    versions[0];
+  const traits = abilitiesAt(entry, chosen.group);
+  const suffix = variant ? '&form=' + variant.slug : '';
   const game = chosen.slug;
   const q = typeof query.q === 'string' ? query.q.slice(0, 64).trim() : '';
   const path = '/pokemon/' + s.slug;
-  if (slug !== s.slug) permanentRedirect(path + '/moves?' + new URLSearchParams({ game, q }));
-  const all = movesIn(s.id, chosen.group);
-  const alternatives = versions.filter((g) => g.group !== chosen.group && hasMoves(s.id, g.group));
+  if (slug !== s.slug)
+    permanentRedirect(path + '/moves?' + new URLSearchParams({ game, q }) + suffix);
+  const all = movesIn(entry.id, chosen.group);
+  const alternatives = versions.filter(
+    (g) => g.group !== chosen.group && hasMoves(entry.id, g.group),
+  );
   const filtered = all.filter((m) =>
     [m.name, m.type, m.method].some((field) => field.toLowerCase().includes(q.toLowerCase())),
   );
   return (
-    <div className="paper page" data-type={s.types[0]}>
+    <div className="paper page" data-type={entry.types[0]}>
       <Link href={path + '#profile'} className="textlink">
         ← {s.name} overview
       </Link>
       <div className="moveHead">
-        <Art id={s.id} />
+        <Art key={entry.id} id={entry.id} />
         <div>
           <span className="label">
-            #{number(s.id)} · {s.name}
+            #{number(s.id)} · {entry.name}
           </span>
           <h1>Moves</h1>
         </div>
@@ -46,7 +67,17 @@ export default async function Moves({ params, searchParams }: Props) {
           <Icon name="compare" /> Compare
         </Link>
       </div>
-      <form key={game + q} className="filters" action={path + '/moves'}>
+      <form key={game + q + suffix} className="filters moveSearch" action={path + '/moves'}>
+        {variants.length > 0 && (
+          <select name="form" aria-label="Form" defaultValue={variant?.slug ?? ''}>
+            <option value="">{s.name}</option>
+            {variants.map((f) => (
+              <option key={f.id} value={f.slug}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+        )}
         <select aria-label="Game" name="game" defaultValue={game}>
           {versions.map((v) => (
             <option key={v.id} value={v.slug}>
@@ -65,12 +96,39 @@ export default async function Moves({ params, searchParams }: Props) {
           <Icon name="search" /> Search
         </button>
       </form>
+      {traits && (
+        <dl className="versionTraits">
+          <div>
+            <dt className="label">{chosen.name} · Abilities</dt>
+            <dd>
+              <AbilityLinks names={traits.abilities} />
+            </dd>
+          </div>
+          <div>
+            <dt className="label">Hidden ability</dt>
+            <dd>
+              <AbilityLinks names={traits.hidden} />
+            </dd>
+          </div>
+          {variant && (
+            <Link className="textlink" href={'/guide/forms/' + variant.slug}>
+              Form stats <Icon name="right" />
+            </Link>
+          )}
+        </dl>
+      )}
+      {variant?.group === 'Mega' && (
+        <p className="hint">
+          Mega Evolutions keep the moves known before transformation. This list shows records
+          associated with the form.
+        </p>
+      )}
       <div className="row">
         <h2>
           {chosen.name} · {filtered.length} records
         </h2>
         {q && (
-          <Link className="textlink" href={path + '/moves?game=' + game}>
+          <Link className="textlink" href={path + '/moves?game=' + game + suffix}>
             Clear search
           </Link>
         )}
@@ -79,18 +137,23 @@ export default async function Moves({ params, searchParams }: Props) {
         <Link className="inlineLink" href={'/guide/games/' + game}>
           {pairName(chosen.group)}
         </Link>{' '}
-        share a move list. Each learning method has its own row. Move stats use the current snapshot.
+        share a move list. Each learning method has its own row. Power, accuracy and PP reflect
+        recorded changes.
       </p>
       {!all.length ? (
         <>
           <p>No move data for this Pokémon in this version group. Availability is unconfirmed.</p>
-          <p className="hint">Look up this species in another game.</p>
+          <p className="hint">
+            {alternatives.length
+              ? 'Look up this entry in another game.'
+              : 'No separate move list for this form in the supported games.'}
+          </p>
           <div className="actions">
             {alternatives.map((g) => (
               <Link
                 className="button outline"
                 key={g.id}
-                href={path + '/moves?game=' + g.slug + '&q=' + encodeURIComponent(q)}
+                href={path + '/moves?game=' + g.slug + suffix + '&q=' + encodeURIComponent(q)}
               >
                 {g.name}
               </Link>
