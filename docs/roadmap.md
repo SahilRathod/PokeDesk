@@ -111,8 +111,25 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 4. Add Pikachu and Charizard to My team. Set Pikachu as lead and add Flamethrower to Charizard. Preview a swap for Charizard, choose a partner, then add Charizard back. Check that the move survived a reload. Fill all six slots and try a replacement.
 5. Check a preview without an origin, then test a separate standalone build with an HTTPS test origin in an isolated directory. Inspect public canonical links, robots, sitemap and the indexing directives on all three personal pages. See the [deployment instructions](../README.md#node-deployment).
 
+## Phase 7 · Trainer cards, gallery and optional accounts
+
+- [x] Add a personal trainer card, a pinned partner, six team slots and links to regional collection progress.
+- [x] Browse 526 measured high-resolution illustrations and load the original on demand. Support native zoom, keyboard dismissal and both backgrounds.
+- [x] Add opt-in accounts with discoverable passkeys and a private SQLite store. Support manual sync, merging, stale-save protection, sign-out and confirmed deletion.
+- [x] Test a packaged Node server outside the source tree, including a restart with synthetic progress. Add an optional Compose configuration with a persistent volume and health check.
+- [ ] Run the container on the chosen host. Verify HTTPS, platform passkeys, storage recovery and private staging on real devices.
+- [ ] Complete native artwork and GIF review before public launch. 499 current posters remain below the required size.
+
+### Acceptance walkthrough
+
+1. Open Gallery, choose 3,000 pixels and largest first. Open Skeledirge, switch to actual size, change background and close with Escape. On the Iron Valiant profile, expand the poster to check the 3,111-pixel original.
+2. Choose a partner on Trainer card. Reload, open Hoenn and check that Collection opens with Generation III selected.
+3. In a fresh test profile, add a team and save a move. Register a passkey, review the totals and choose Save to cloud. Sign in on a second device and restore the same roster.
+4. Make edits on both devices. Confirm one save and check that the other pauses. Merge and verify both catches. Delete only the disposable test account, refresh the second session and verify that local progress remains.
+5. Run `npm run verify` and `npm run check:standalone`. Check the preview with accounts disabled and the separate private test with sync enabled. Use the [hosting instructions](../README.md#account-hosting) for rollout.
+
 ## Next milestones
 
-1. Obtain and review native media for the pilot, then expand to all species. Keep the public launch pending until the media checks pass.
-2. Choose the deployment host and public origin and validate the approved bundle on private staging and physical phones.
-3. Consider account-based cross-device sync after the storage and sign-in choices are settled. Preserve local-only use.
+1. Obtain reviewed media for the six pilot species before extending the release check to the remaining collection.
+2. Choose a permanent domain and persistent host, then test the container, backups and real phone sign-in on private staging.
+3. Consider multiple passkeys and optional background sync after validating the manual conflict workflow in real use.
