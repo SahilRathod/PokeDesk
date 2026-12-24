@@ -1,0 +1,86 @@
+// Server-side only. Send just the selected page to the client.
+import guide from './guide.json' with { type: 'json' };
+import methods from './methods.json' with { type: 'json' };
+import encounters from './encounters.json' with { type: 'json' };
+
+export const { forms, abilities, items, moves, games, regions } = guide;
+export type Form = (typeof forms)[number];
+export type Move = (typeof moves)[number];
+export type Game = (typeof games)[number];
+export const gamePairs = [25, 20, 23, 18].map((group) => ({
+  group,
+  versions: games.filter((g) => g.group === group),
+}));
+export const versions = gamePairs.flatMap((g) => g.versions);
+export const pairName = (group: number) =>
+  games
+    .filter((g) => g.group === group)
+    .map((g) => g.name)
+    .join(' & ');
+export const byMove = new Map(moves.map((m) => [m.id, m]));
+export const byAbility = new Map(abilities.map((a) => [a.name, a]));
+const lists: Record<string, Record<string, string>> = methods;
+const codes: Record<string, string> = {
+  E: 'Egg move',
+  B: 'Light Ball breeding',
+  U: 'Tutor',
+  Z: 'Zygarde Cube',
+  M: 'Machine',
+  F: 'Form change',
+  R: 'Reminder',
+  '0': 'On evolution',
+};
+export function hasMoves(id: number, group: number) {
+  return Boolean(lists[group]?.[id]);
+}
+export function movesIn(id: number, group: number) {
+  const data = lists[group]?.[id];
+  if (!data) return [];
+  return data.split(' ').map((row) => {
+    const [num, code] = row.split('-');
+    const move = byMove.get(Number(num))!;
+    const method = code.startsWith('T') ? code : (codes[code] ?? 'Level ' + code);
+    return { ...move, method };
+  });
+}
+export function learners(mid: number, group: number) {
+  const matching = new RegExp('(?:^| )' + mid + '-');
+  return Object.entries(lists[group] ?? {})
+    .filter(([, v]) => matching.test(v))
+    .map(([key]) => Number(key));
+}
+export const machineFor = (id: number, group: number) =>
+  items.find((i) => i.moves.some(([g, m]) => g === group && id === m));
+export function stoneFor(form: Form) {
+  if (form.group !== 'Mega') return;
+  return items.find((i) => i.slug === form.stone);
+}
+
+const locations: Record<string, string[]> = encounters.areas;
+const encounterMethods: Record<string, string> = encounters.methods;
+const source: Record<string, string> = encounters.versions;
+export const hasSpots = (id: number) => Boolean(source[id]);
+export function spots(game: number, species = 0) {
+  if (!source[game]) return [];
+  return source[game]
+    .split(';')
+    .filter((r) => !species || r.startsWith(species + ','))
+    .map((row) => {
+      const [pid, area, method, lo, hi, flags] = row.split(',').map(Number);
+      const [place, region] = locations[area];
+      return {
+        game,
+        pid,
+        place,
+        region,
+        method: encounterMethods[method],
+        lo,
+        hi,
+        conditional: Boolean(flags),
+      };
+    });
+}
+export function recordedGames(pid: number) {
+  const match = new RegExp('(?:^|;)' + pid + ',');
+  return games.filter((g) => match.test(source[g.id] ?? ''));
+}

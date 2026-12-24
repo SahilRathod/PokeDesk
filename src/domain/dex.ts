@@ -88,3 +88,16 @@ export function coverage(members: Species[]) {
     };
   });
 }
+
+export function effectiveness(move: string, targets: string[]) {
+  const attack = types.indexOf(move);
+  if (attack < 0 || targets.some((t) => !types.includes(t))) throw new RangeError('Unknown type');
+  return [...new Set(targets)].reduce((value, t) => value * chart.damage[attack][types.indexOf(t)], 1);
+}
+
+export function offensiveCoverage(attacks: string[]) {
+  return types.map((type) => ({
+    type,
+    best: Math.max(0, ...attacks.map((a) => effectiveness(a, [type]))),
+  }));
+}
