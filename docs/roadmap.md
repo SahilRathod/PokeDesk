@@ -95,8 +95,24 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 5. Search for Pikachu in Sword during a thunderstorm. Expand a record to see level-specific conditions.
 6. Check reduced motion on Charizard, Pikachu, Gengar, Rayquaza, Iron Valiant and Pecharunt. Run the media report separately from the permission check.
 
+## Phase 6 · Discovery, comparison and team planning
+
+- [x] Rank 1,025 species by base stats and suggest matches from other evolution families.
+- [x] Compare up to four species with an interactive chart, defense table and searchable shared moves for eight games. Keep the view and game in shared URLs.
+- [x] Set a team lead, preview swaps, find defensive partners and suggest attacks for uncovered types. Preserve move choices for returning members.
+- [x] Defer the search picker and recent profiles. Use a compact species index for navigation.
+- [x] Add page metadata, canonical links, preview indexing controls, a public sitemap and a standalone Node package. Verify the package outside the source tree.
+
+### Acceptance walkthrough
+
+1. On Discover, filter for Generation I Fire types with no further evolution. Speed sorting should begin with Rapidash. From Charizard, find similar species and compare with Typhlosion.
+2. Compare Charizard and Blastoise. Hide one chart line, check all 18 defenses and search their shared moves for Protect. Check TM007 in Scarlet and TM25 in Sword. Open a copied link to confirm the selected Pokémon, game and tab.
+3. Replace Charizard with Caterpie and select Violet. Confirm the page explains the missing records.
+4. Add Pikachu and Charizard to My team. Set Pikachu as lead and add Flamethrower to Charizard. Preview a swap for Charizard, choose a partner, then add Charizard back. Check that the move survived a reload. Fill all six slots and try a replacement.
+5. Check a preview without an origin, then test a separate standalone build with an HTTPS test origin in an isolated directory. Inspect public canonical links, robots, sitemap and the indexing directives on all three personal pages. See the [deployment instructions](../README.md#node-deployment).
+
 ## Next milestones
 
 1. Obtain and review native media for the pilot, then expand to all species. Keep the public launch pending until the media checks pass.
-2. Add shared-move comparisons for the other supported games.
+2. Choose the deployment host and public origin and validate the approved bundle on private staging and physical phones.
 3. Consider account-based cross-device sync after the storage and sign-in choices are settled. Preserve local-only use.
