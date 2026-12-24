@@ -2,7 +2,12 @@ import Link from 'next/link';
 import { search, types } from '@/domain/dex';
 import { Entries } from '../entries';
 
-export const metadata = { title: 'National Pokédex' };
+import { pageInfo } from '../seo';
+export const metadata = pageInfo(
+  '/pokedex',
+  'National Pokédex',
+  'Search 1,025 Pokémon by name, type, generation and National number.',
+);
 type Params = Promise<Record<string, string | string[] | undefined>>;
 export default async function Index({ searchParams }: { searchParams: Params }) {
   const args = await searchParams;
@@ -17,7 +22,12 @@ export default async function Index({ searchParams }: { searchParams: Params }) 
   return (
     <section className="paper page">
       <span className="label accent">National index · Generations I–IX</span>
-      <h1>Pokédex</h1>
+      <div className="row toolTitle">
+        <h1>Pokédex</h1>
+        <Link className="textlink" href="/discover">
+          Discover by stats →
+        </Link>
+      </div>
       <form key={link(page)} className="filters" action="/pokedex">
         <input
           type="search"
