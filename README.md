@@ -11,12 +11,16 @@ npm ci
 npm run dev
 ```
 
-Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English or Japanese, or a National number such as #0006. On a phone, swipe across the poster to change Pokémon or use the search icon. On a keyboard, use the left and right arrows. Open the artwork with the expand button in the lower left.
+Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English or Japanese, or a National number such as #0006. On a phone, swipe across the poster to change Pokémon or use the search icon. On a keyboard, use the left and right arrows. Open the artwork with the expand button in the lower left. Use the moon or sun in the header to switch the reading theme. The choice stays in this browser. The poster keeps its type colors.
 
 | Try it locally | What to look for |
 | --- | --- |
 | [Pokédex](http://localhost:3000/pokedex?type=Flying&gen=1) | Combine type, generation and name filters. Bookmark a result page. |
 | [Charizard](http://localhost:3000/pokemon/charizard) | Scroll from the poster to measurements, abilities, six base stats, defenses and evolution conditions. |
+| [Color comparison](http://localhost:3000/pokemon/charizard#colors) | Choose Split view and move the divider using touch, the mouse or the arrow keys. |
+| [Evolution methods](http://localhost:3000/pokemon/gengar#evolutions) | Switch between Haunter and Gengar, then compare trading with using a Linking Cord. |
+| [Form moves](http://localhost:3000/pokemon/charizard/moves?form=charizard-mega-x&game=ultra-sun) | Review abilities, methods and machines for Mega Charizard X. |
+| [Thunderstorms](http://localhost:3000/guide/encounters?species=pikachu&game=sword&filter=250) | Expand a record to see level ranges and conditions together. |
 | [Flamethrower](http://localhost:3000/pokemon/charizard/moves?game=violet&q=flamethrower) | Check the level 30 and TM125 entries. Each learning method has its own row. |
 | [Compare](http://localhost:3000/compare?ids=6,9) | Compare up to four species. Share the URL or save the selections to favorites. |
 | [My team](http://localhost:3000/team) | Pick six members and choose attacks to check offensive and defensive coverage. |
@@ -55,11 +59,11 @@ The verification command runs tests, TypeScript, the media inventory and the pro
 
 ## Data scope
 
-The snapshots in [src/domain](src/domain) use [PokéAPI CSV data](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv). Profiles describe default varieties. Each of the 484 evolution links shows one representative method. Rules can vary by form and game. Defensive multipliers exclude abilities, held items and battle effects.
+The snapshots in [src/domain](src/domain) use [PokéAPI CSV data](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv). Profiles describe default varieties. The 484 evolution links show a representative method. The route selector below them lists 702 records with requirements and alternatives. Each game label identifies the reference for that row. The same conditions can apply to other games. Defensive multipliers exclude abilities, held items and battle effects.
 
 ### Field guide
 
-The [pinned PokéAPI snapshot](https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv) covers 155 alternate forms, 796 moves, 315 main-series abilities, 1,245 items, 11 regions and 53 game or expansion entries. The [Mega Stone index](https://www.serebii.net/legendsz-a/megastones.shtml) was used to check stone links. Some form abilities and move effects remain unknown.
+The [pinned PokéAPI snapshot](https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv) covers 155 alternate forms, 813 moves, 315 main-series abilities, 1,245 items, 11 regions and 53 game or expansion entries. The [Mega Stone index](https://www.serebii.net/legendsz-a/megastones.shtml) was used to check stone links. Some form abilities and move effects remain unknown.
 
 | Games sharing learning records | Species | Learning methods |
 | --- | ---: | ---: |
@@ -68,9 +72,9 @@ The [pinned PokéAPI snapshot](https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a
 | Brilliant Diamond and Shining Pearl | 493 | 24,927 |
 | Ultra Sun and Ultra Moon | 807 | 51,436 |
 
-All 1,025 species appear in at least one pair. The selected game controls learning methods and machines. Stats and effect summaries use the imported reference data and may differ in older titles. Comparison and team attack choices use Scarlet and Violet. Coverage uses type multipliers only. It ignores move-specific exceptions, abilities, held items and team legality.
+All 1,025 species appear in at least one pair. A further 10,011 methods are linked to 106 alternate forms. The other 49 have no separate records in these game pairs. Missing form lists stay empty. The selected game controls learning methods, machines and the recorded history of power, PP and accuracy. Ability slots are reconstructed by generation for entries with learning records. Move effects and form stats are from the current snapshot. Comparison and team attack choices use Scarlet and Violet. Coverage uses type multipliers only. It ignores move-specific exceptions, abilities, held items and team legality.
 
-The encounter explorer aggregates 45,798 records for default varieties across 41 game entries. A level span combines slots by game, species, subarea and method. An asterisk indicates conditional slots. The guide does not calculate exact odds or resolve each time, weather or event condition. Missing data cannot establish that a Pokémon is unavailable.
+The encounter explorer aggregates 45,798 records for default varieties across 41 game entries. A level span combines slots by game, species, subarea and method. Expand any of 20,356 conditional records to see the underlying combinations. Time, season and weather filters require an explicit match. Level spans narrow to the matching slots. Exact odds are not calculated. Missing data cannot establish that a Pokémon is unavailable.
 
 ### Verify or refresh the snapshots
 
@@ -85,7 +89,11 @@ For a source upgrade, review the new revision and update `SOURCE` in the importe
 
 ## Artwork and motion
 
-The [artwork route](src/app/art/%5Bid%5D/route.ts) accepts known National IDs and fetches preview stills from [HybridShivam/Pokemon](https://github.com/HybridShivam/Pokemon) and [PokéAPI sprites](https://github.com/PokeAPI/sprites). Posters are sized for two source pixels per CSS pixel, up to 640 CSS pixels. Smaller sources render at a smaller size. If both sources fail, text and data remain available. Alternate forms use the corresponding 475 × 475 artwork in portraits no larger than 186 CSS pixels. Third-party images are outside this repository.
+The [artwork route](src/app/art/%5Bid%5D/route.ts) accepts known National IDs and fetches preview stills from [HybridShivam/Pokemon](https://github.com/HybridShivam/Pokemon) and [PokéAPI sprites](https://github.com/PokeAPI/sprites). Posters are sized for two source pixels per CSS pixel, up to 640 CSS pixels. Smaller sources render at a smaller size. If the upstream sources fail, text and data remain available. Alternate forms use the corresponding 475 × 475 artwork in portraits no larger than 186 CSS pixels. Third-party images are outside this repository.
+
+The server orders previews by measured dimensions. It uses 126 larger alternatives from the [cristobalmitchell artwork index](https://github.com/cristobalmitchell/pokedex/tree/b1327ba57ea030b1c3a799bafa987d7dbea0043d/images/large_images) and 12 larger PokéAPI portraits. [Source and usage notes](https://github.com/cristobalmitchell/pokedex/blob/b1327ba57ea030b1c3a799bafa987d7dbea0043d/DATA_LICENSE.md) describe third-party ownership and noncommercial research use. The project ships source references and size measurements only. The review for public use remains open. The image route shares in-flight requests, caches successful responses for one hour within a 32 MiB per-worker limit and leaves failures uncached.
+
+The color study uses 475 × 475 regular and custom shiny portraits. Shiny artwork is credited to @DevMike123, @JoseBaGra and Pokétwo via [PokéAPI sprites](https://github.com/PokeAPI/sprites). A missing shiny is labeled unavailable. Animated type details are original decorative scenery. The Pokémon illustrations stay still unless a local animation is provided.
 
 For reviewed local media, put an authorized `poster.png` and optional `idle.gif` in `public/media/NNNN/` before building. Use a zero-padded ID, such as `0006`. That directory is ignored by Git. Files placed there will be publicly served by the app. Keep private originals elsewhere.
 
@@ -96,7 +104,7 @@ For reviewed local media, put an authorized `poster.png` and optional `idle.gif`
 
 ### Artwork inventory and release checks
 
-The [dimension snapshot](src/domain/media-sizes.json) contains one row per National number in order. The first pair is the width and height of the [HQ PNG](https://github.com/HybridShivam/Pokemon/tree/master/assets/imagesHQ). The optional second pair is the logical canvas of the [front GIF](https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/other/showdown). The December 2026 review used PNG and GIF headers with the previously sampled files. Of 1,025 stills, 524 meet the 1,280-pixel target on both axes. Of 1,011 front GIFs, zero meet it. Fourteen species have no matching GIF in that index. The snapshot measures pixels only. It cannot establish native quality, animation content or permission. Upstream files may change.
+The [dimension snapshot](src/domain/media-sizes.json) contains one row per National number in order. The first pair is the width and height of the [HQ PNG](https://github.com/HybridShivam/Pokemon/tree/master/assets/imagesHQ). The optional second pair is the logical canvas of the [front GIF](https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/other/showdown). The December 2026 review used PNG and GIF headers with the previously sampled files. Of the original 1,025 stills, 524 meet the 1,280-pixel target on both axes. After including [alternative measurements](src/domain/alternate-sizes.json), 526 previews meet it, including five of the six pilot entries. Gengar is 823 × 823. Of 1,011 front GIFs, zero meet it. Fourteen species have no matching GIF in that index. The snapshot measures pixels only. It cannot establish native quality, animation content or permission. Upstream files may change.
 
 ```sh
 npm run media:check
@@ -105,7 +113,7 @@ node media-check.mjs pilot
 npm run release:check
 ```
 
-The report compares that snapshot with local media. Pilot mode exits nonzero until the six pilot pairs pass. The full release check runs verification and requires all 1,025 local pairs with matching private approval records. The technical checks read dimensions, formats, frame counts and file hashes. They cannot authenticate a reviewer or approve a license.
+The report compares the best measured previews with local media. Pilot mode exits nonzero until the six pilot pairs pass. The full release check runs verification and requires all 1,025 local pairs with matching private approval records. The technical checks read dimensions, formats, frame counts and file hashes. They cannot authenticate a reviewer or approve a license.
 
 Keep review files under `private/reviews/NNNN.json`, separate from public assets. Each JSON record contains numeric `speciesId` and `varietyId` matching the National ID, `reviewedBy`, `reviewedOn`, `visualApproved` and two objects named `poster` and `idle`. Both objects need a `source`, a private `permissionReference`, `approvedForWeb` and the lowercase `sha256` for the exact served file. Set the approval booleans only after review. The checker flags stray files or links inside `public/media`.
 

@@ -4,6 +4,7 @@ import { createReadStream } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sizes from './src/domain/media-sizes.json' with { type: 'json' };
+import { previewOptions } from './src/domain/previews.ts';
 import { dex, number, pilot } from './src/domain/dex.ts';
 import { stageMedia, meetsStageSize } from './src/domain/media.ts';
 
@@ -45,7 +46,8 @@ if (extra.length) {
 for (const { id, slug } of selected) {
   const key = number(id),
     dir = join('public/media', key);
-  const [w, h, gw, gh] = sizes[id - 1];
+  const [, , gw, gh] = sizes[id - 1];
+  const best = previewOptions(id)[0];
   const local = extra.length ? { custom: false, gif: false } : await stageMedia(dir);
   let approved = false;
   if (local.gif) {
@@ -71,7 +73,8 @@ for (const { id, slug } of selected) {
   result.push({
     id,
     slug,
-    preview: [w, h],
+    preview: best.size,
+    source: best.source,
     sprite: gw ? [gw, gh] : null,
     poster: local.custom,
     animation: local.gif,
