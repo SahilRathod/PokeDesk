@@ -1,18 +1,10 @@
 'use client';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
-import {
-  dex,
-  number,
-  validIds,
-  coverage,
-  statNames,
-  search,
-  total,
-  type Species,
-} from '@/domain/dex';
+
+import { useState, useMemo, type ReactNode } from 'react';
+import { partners } from '@/domain/recommend';
+import { dex, number, validIds, coverage, search, total, type Species } from '@/domain/dex';
 import { Art } from './art';
 import { Backup } from './backup';
 import { Save, useDesk } from './desk';
@@ -165,154 +157,120 @@ export function Member({
   );
 }
 
-export function Compare({ ids, moves }: { ids: number[]; moves: string[] | null }) {
-  const { pick, update, favorites, say, ready } = useDesk();
-  const router = useRouter();
-  const members = ids.map((id) => dex[id - 1]);
-  const rows = coverage(members);
-  const shared = rows.filter((r) => r.weak > 1);
-  const set = (values: number[]) =>
-    router.push('/compare?ids=' + values.join(','), { scroll: false });
-  const add = () =>
-    pick({ title: 'Add to comparison', omit: ids, onPick: (s) => set([...ids, s.id]) });
-  const saved = Boolean(ids.length) && ids.every((n) => favorites.includes(n));
+function Weaknesses({ rows, label }: { rows: ReturnType<typeof coverage>; label: string }) {
+  const gaps = rows.filter((r) => r.weak && !r.safe);
   return (
-    <section className="paper page">
-      <span className="label accent">Comparison　/　{ids.length} of 4</span>
-      <div className="row toolTitle">
-        <h1>Compare</h1>
-        <div className="actions">
-          {ids.length > 0 && (
+    <div className="gapStrip">
+      <span className="label">{label}</span>
+      {gaps.length ? (
+        gaps.map((r) => (
+          <span key={r.name} className="typeTag" data-type={r.name}>
+            {r.name}
+          </span>
+        ))
+      ) : (
+        <b>None</b>
+      )}
+    </div>
+  );
+}
+
+function TeamIdeas({ team }: { team: number[] }) {
+  const { update, say } = useDesk();
+  const [swap, setSwap] = useState(0);
+  const replace =
+    team.length > 1 && team.includes(swap) ? swap : team.length === 6 ? team[team.length - 1] : 0;
+  const result = useMemo(() => {
+    const active = team.filter((id) => id !== replace).map((id) => dex[id - 1]);
+    const rows = coverage(active);
+    const ideas = partners(
+      active,
+      dex.filter((s) => !team.includes(s.id)),
+    );
+    return { rows, ideas };
+  }, [team, replace]);
+  return (
+    <section className="teamIdeas">
+      <div className="row">
+        <h2>Team partners</h2>
+        {team.length > 1 && (
+          <select
+            aria-label="Plan a team change"
+            value={replace}
+            onChange={(e) => setSwap(+e.target.value)}
+          >
+            {team.length < 6 && <option value={0}>Fill an open slot</option>}
+            {team.map((id) => (
+              <option value={id} key={id}>
+                Replace {dex[id - 1].name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      {replace > 0 && (
+        <p className="hint">
+          Previewing the team without {dex[replace - 1].name}. Their moves stay saved if you swap.
+        </p>
+      )}
+      <Weaknesses
+        rows={result.rows}
+        label={replace ? 'Uncovered after removal' : 'Uncovered weaknesses'}
+      />
+      <p className="hint">
+        These partners resist or ignore attacks that hurt your team. Priority goes to weaknesses no
+        current member resists. Suggestions use types only and span all games.
+      </p>
+      <div className="ideaGrid">
+        {result.ideas.map(({ s, covers, risks }) => (
+          <article key={s.id} data-type={s.types[0]}>
+            <Link className="ideaTitle" prefetch={false} href={'/pokemon/' + s.slug}>
+              <Art id={s.id} />
+              <div>
+                <span className="label">{s.types.join(' / ')}</span>
+                <strong>{s.name}</strong>
+              </div>
+            </Link>
+            <p>
+              <b>Covers</b> {covers.join(', ')}
+            </p>
+            <p>
+              <b>Also weak to</b> {risks.join(', ') || 'No shared weaknesses'}
+            </p>
             <button
-              disabled={!ready || saved}
               className="button outline"
+              aria-label={
+                replace
+                  ? 'Swap ' + dex[replace - 1].name + ' for ' + s.name
+                  : 'Add ' + s.name + ' to team'
+              }
               onClick={() => {
-                update('favorites', [...ids, ...favorites]);
-                say('Saved all to favorites');
+                update(
+                  'team',
+                  replace ? team.map((n) => (n === replace ? s.id : n)) : [...team, s.id],
+                );
+                setSwap(0);
+                say(
+                  replace
+                    ? s.name + ' replaced ' + dex[replace - 1].name
+                    : s.name + ' joined the team',
+                );
               }}
             >
-              <Icon name="heart" fill={saved} />
-              {saved ? 'Saved' : 'Save all'}
+              <Icon name={replace ? 'compare' : 'add'} />
+              {replace ? 'Swap in' : 'Add to team'}
             </button>
-          )}
-          {ids.length < 4 && (
-            <button className="button" onClick={add}>
-              <Icon name="add" /> Add Pokémon
-            </button>
-          )}
-        </div>
+          </article>
+        ))}
       </div>
-      {!ids.length && (
-        <div className="empty">
-          <h2>Choose two to four Pokémon</h2>
-          <p>Compare their base stats, defenses and shared moves.</p>
-          <button className="button" onClick={() => set([6, 9])}>
-            Charizard vs. Blastoise <Icon name="right" />
-          </button>
-        </div>
-      )}
-      {ids.length > 0 && (
-        <div className="comparison" role="region" aria-label="Comparison table" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Pokémon</th>
-                {members.map((s) => (
-                  <th scope="col" key={s.id}>
-                    <Member s={s} remove={() => set(ids.filter((n) => s.id !== n))} />
-                  </th>
-                ))}
-                {ids.length === 1 && (
-                  <th>
-                    <button onClick={add} className="slot">
-                      <Icon name="add" /> Add a partner
-                    </button>
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {[...statNames, 'Total'].map((label, i) => {
-                const vals = members.map((s) => (i === 6 ? total(s) : s.stats[i]));
-                return (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    {vals.map((n, j) => (
-                      <td
-                        key={j}
-                        className={
-                          n === Math.max(...vals) && n !== Math.min(...vals) ? 'leader' : ''
-                        }
-                      >
-                        {n}
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
-              <tr>
-                <th scope="row">Abilities</th>
-                {members.map((s) => (
-                  <td key={s.id}>{s.abilities.join(', ')}</td>
-                ))}
-              </tr>
-              <tr>
-                <th scope="row">Hidden</th>
-                {members.map((s) => (
-                  <td key={s.id}>{s.hidden.join(', ') || '—'}</td>
-                ))}
-              </tr>
-              {rows
-                .filter((r) => r.weak || r.safe)
-                .map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">
-                      <span className="typeTag" data-type={r.name}>
-                        {r.name}
-                      </span>
-                    </th>
-                    {r.hits.map((n, j) => (
-                      <td key={j} className={n > 1 ? 'weak' : n < 1 ? 'resist' : ''}>
-                        {n}×
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {ids.length > 1 && (
-        <div className="summary">
-          <h2>Shared weaknesses</h2>
-          <p>
-            {shared.map((r) => r.name + ' (' + r.weak + ')').join(' · ') ||
-              'No overlapping type weaknesses.'}
-          </p>
-          <p className="hint">
-            Counts show how many selected Pokémon take extra damage, before abilities or items.
-          </p>
-          <h2>Shared moves</h2>
-          <p className="hint">Pokémon Scarlet &amp; Violet</p>
-          {moves === null ? (
-            <p>Move data is missing for at least one selection.</p>
-          ) : moves.length ? (
-            <details>
-              <summary>Show {moves.length} shared moves</summary>
-              <p>{moves.join(' · ')}</p>
-            </details>
-          ) : (
-            <p>No shared moves in these records.</p>
-          )}
-        </div>
-      )}
+      {!result.ideas.length && <p>No partners found for these types.</p>}
     </section>
   );
 }
 const Offense = dynamic(() => import('./offense'));
 export function Team() {
   const { team, ready, pick, update, persistent, say } = useDesk();
-  const members = team.map((n) => dex[n - 1]);
+  const members = useMemo(() => team.map((n) => dex[n - 1]), [team]);
   const rows = coverage(members)
     .filter((r) => r.weak || r.safe)
     .sort((a, b) => b.weak - a.weak);
@@ -348,7 +306,41 @@ export function Team() {
                 );
                 say(s.name + ' removed from team');
               }}
-            />
+            >
+              <div className="memberControls">
+                <button
+                  className="memberAction"
+                  aria-label={'Make ' + s.name + ' leader'}
+                  disabled={team[0] === s.id}
+                  onClick={() => {
+                    update('team', [s.id, ...team.filter((n) => n !== s.id)]);
+                    say(s.name + ' leads your team');
+                  }}
+                >
+                  <Icon name="star" size={14} />
+                  {team[0] === s.id ? 'Lead' : 'Set lead'}
+                </button>
+                <button
+                  className="memberAction"
+                  aria-label={'Replace ' + s.name}
+                  onClick={() =>
+                    pick({
+                      title: 'Replace ' + s.name,
+                      omit: team,
+                      onPick: (x) => {
+                        update(
+                          'team',
+                          team.map((n) => (n === s.id ? x.id : n)),
+                        );
+                        say(x.name + ' replaced ' + s.name);
+                      },
+                    })
+                  }
+                >
+                  Replace
+                </button>
+              </div>
+            </Member>
           ))}
           {Array.from({ length: 6 - team.length }, (_, i) => (
             <button
@@ -368,7 +360,17 @@ export function Team() {
           ))}
         </div>
       )}
+      {ready && !!team.length && <TeamIdeas team={team} />}
       {members.length > 0 && <Offense members={members} />}
+      {ready && !members.length && (
+        <div className="startTeam">
+          <h2>Pick your first partner</h2>
+          <p>Choose a slot above or find a Pokémon by type and base stats.</p>
+          <Link href="/discover" className="button">
+            Discover Pokémon <Icon name="right" />
+          </Link>
+        </div>
+      )}
       <h2>Defensive coverage</h2>
       {!team.length ? (
         <p>Choose a Pokémon to see which types your team can resist.</p>
@@ -377,6 +379,7 @@ export function Team() {
           <p>
             Team base stat total <b>{members.reduce((sum, s) => sum + total(s), 0)}</b>
           </p>
+          <Weaknesses rows={rows} label="Uncovered on your current team" />
           <p className="hint">
             Incoming damage by team member, before abilities and held items. Neutral-only rows are
             hidden.

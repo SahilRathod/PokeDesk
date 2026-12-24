@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useDesk } from './desk';
 import { type Species, offensiveCoverage, types } from '@/domain/dex';
 import { learnset } from '@/domain/learnset';
+import { coverageIdeas } from '@/domain/recommend';
 import { TypeIcon } from './icons';
 
 function choices(id: number) {
@@ -26,6 +27,7 @@ export default function Offense({ members }: { members: Species[] }) {
     if (!names.length) delete next[id];
     restore({ ...progress, attacks: next });
   }
+  const ideas = coverageIdeas(plans);
   const attacks = plans.flatMap((p) => p.selected.map((m) => m.type));
   const coverage = offensiveCoverage(attacks);
   return (
@@ -89,6 +91,38 @@ export default function Offense({ members }: { members: Species[] }) {
           </div>
         ))}
       </div>
+      {ideas.length > 0 && (
+        <div className="offenseIdeas">
+          <h3>Expand your coverage</h3>
+          <p className="hint">
+            Choose a move to add it. Each suggestion hits additional single types for
+            super-effective damage.
+          </p>
+          <div className="ideaGrid">
+            {ideas.map(({ s, move, gains }) => (
+              <button
+                key={move.type}
+                data-type={move.type}
+                aria-label={'Teach ' + s.name + ' ' + move.name}
+                onClick={() => {
+                  const selected = plans.find((p) => p.s.id === s.id)!.selected;
+                  if (selected.length < 4)
+                    change(s.id, [...selected.map((m) => m.name), move.name]);
+                }}
+              >
+                <span className="row">
+                  <span className="label">
+                    {s.name} · {move.type}
+                  </span>
+                  <b>+{gains.length}</b>
+                </span>
+                <strong>{move.name} ＋</strong>
+                <span>{gains.join(', ')}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {!persistence && <p>Changes are available for this session only.</p>}
       {attacks.length > 0 && (
         <>

@@ -1,15 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { dex, search, number, validIds, getSpecies, type Species } from '@/domain/dex';
+import { createContext, useContext, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import type { Species } from '@/domain/dex';
+import { slugs, speciesId, validIds } from '@/domain/ids';
 import { Icon, type IconName } from './icons';
-import { Art } from './art';
+
 import { blank, decode, encode, progressKey, type Progress } from '@/domain/progress';
 import { useFileSync } from './file-sync';
 
 type Lists = { caught: number[]; favorites: number[]; team: number[]; recent: number[] };
-type Selection = { title: string; omit?: number[]; onPick?: (s: Species) => void };
+export type Selection = { title: string; omit?: number[]; onPick?: (s: Species) => void };
 type Desk = Lists & {
   progress: Progress;
   restore: (data: Progress) => void;
@@ -27,6 +29,12 @@ const keys = {
   recent: 'pokedesk.recent.v1',
 };
 
+const Picker = dynamic(() => import('./picker'));
+const Recent = dynamic(() => import('./tools').then((m) => m.RecentlyViewed));
+export function RecentSection() {
+  const { recent } = useDesk();
+  return recent.length ? <Recent /> : null;
+}
 const Context = createContext<Desk | null>(null);
 export function useDesk() {
   return useContext(Context)!;
@@ -147,13 +155,13 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
   }
   useEffect(() => {
     if (!ready) return;
-    const selected = getSpecies(path.split('/')[2] ?? '');
-    if (path.startsWith('/pokemon/') && selected && lists.recent[0] !== selected.id)
-      update('recent', [selected.id, ...lists.recent]);
+    const selected = speciesId(path.split('/')[2] ?? '');
+    if (path.startsWith('/pokemon/') && selected && lists.recent[0] !== selected)
+      update('recent', [selected, ...lists.recent]);
     if (path !== '/') return;
     function migrate() {
-      const s = getSpecies(window.location.hash.slice(1));
-      if (s) router.replace('/pokemon/' + s.slug);
+      const s = speciesId(window.location.hash.slice(1));
+      if (s) router.replace('/pokemon/' + slugs[s - 1]);
     }
     migrate();
     window.addEventListener('hashchange', migrate);
@@ -177,94 +185,9 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Picker({ options, close }: { options: Selection; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [query, setQuery] = useState('');
-  const router = useRouter();
-  const { favorites, recent } = useDesk();
-  const list = query.trim()
-    ? search(query)
-    : validIds([
-        ...recent,
-        ...favorites,
-        6,
-        25,
-        94,
-        9,
-        384,
-        ...dex.slice(0, 28).map((s) => s.id),
-      ]).map((id) => dex[id - 1]);
-  const matches = list.filter((s) => !options.omit?.includes(s.id)).slice(0, 24);
-  function choose(s: Species) {
-    close();
-    if (options.onPick) options.onPick(s);
-    else router.push('/pokemon/' + s.slug);
-  }
-  useEffect(() => {
-    const el = ref.current!;
-    el.showModal();
-    el.querySelector('input')?.focus();
-    return () => el.close();
-  }, []);
-  return (
-    <dialog
-      className="picker"
-      ref={ref}
-      aria-label={options.title}
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <div>
-        <div className="row">
-          <h2>{options.title}</h2>
-          <button className="round" aria-label="Close" onClick={close}>
-            <Icon name="cross" />
-          </button>
-        </div>
-        <form
-          className="lookup"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (matches[0]) choose(matches[0]);
-          }}
-        >
-          <Icon name="search" />
-          <input
-            aria-label="Search by name or number"
-            placeholder="Name or National number"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </form>
-        <div className="choices" key={query}>
-          {matches.map((s) => (
-            <button key={s.id} onClick={() => choose(s)}>
-              <Art id={s.id} />
-              <span className="label">#{number(s.id)}</span>
-              {s.name}
-              <Icon name="right" />
-            </button>
-          ))}
-          {matches.length === 0 && <p>No available Pokémon match that search.</p>}
-        </div>
-        {!options.onPick && (
-          <Link
-            className="textlink"
-            href={'/pokedex?q=' + encodeURIComponent(query)}
-            onClick={close}
-          >
-            View all results <Icon name="right" />
-          </Link>
-        )}
-      </div>
-    </dialog>
-  );
-}
-
 const links: [string, string, IconName][] = [
   ['/pokedex', 'Pokédex', 'grid'],
+  ['/discover', 'Discover', 'star'],
   ['/guide', 'Field guide', 'book'],
   ['/compare', 'Compare', 'compare'],
   ['/team', 'My team', 'team'],
@@ -336,6 +259,7 @@ export function Header() {
           <Link
             key={url}
             href={url}
+            prefetch={false}
             aria-current={
               path === url || (url === '/guide' && path.startsWith('/guide/')) ? 'page' : undefined
             }
@@ -354,10 +278,10 @@ export function Header() {
           aria-label="Random Pokémon"
           onClick={() => {
             setOpen(false);
-            const current = getSpecies(path.split('/')[2] ?? '6')?.id ?? 6;
+            const current = speciesId(path.split('/')[2] ?? '6') || 6;
             router.push(
               '/pokemon/' +
-                dex[(current + Math.floor(Math.random() * (dex.length - 1))) % dex.length].slug,
+                slugs[(current + Math.floor(Math.random() * (slugs.length - 1))) % slugs.length],
             );
           }}
         >

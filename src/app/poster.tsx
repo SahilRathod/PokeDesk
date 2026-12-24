@@ -258,6 +258,12 @@ export function Details({ s }: { s: Species }) {
       </div>
       <Appearance key={s.id} id={s.id} name={s.name} />
       <ProfileLinks s={s} />
+      <div className="exploreSibling">
+        <Link className="textlink" href={'/discover?like=' + s.slug} prefetch={false}>
+          <Icon name="star" /> Find Pokémon like {s.name}
+          <Icon name="right" />
+        </Link>
+      </div>
       <Evolution s={s} />
       <aside className="note">
         <Icon name="ball" size={44} />

@@ -4,11 +4,14 @@ import './style.css';
 import './guide.css';
 import './studio.css';
 import './profiles.css';
+import './planning.css';
+import { origin } from './seo';
 
 const setTheme =
   "try{if(localStorage.getItem('pokedesk.theme.v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}";
 
 export const metadata: Metadata = {
+  ...(origin ? { metadataBase: new URL(origin) } : { robots: { index: false, follow: false } }),
   title: { default: 'PokeDesk · National Pokédex', template: '%s · PokeDesk' },
   description:
     'Explore Pokémon by name, number and type. Compare stats, check evolution paths and plan your team.',
