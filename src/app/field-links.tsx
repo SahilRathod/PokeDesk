@@ -62,7 +62,7 @@ export function FormCards({ entries }: { entries: Form[] }) {
 export function ProfileLinks({ s }: { s: Species }) {
   const list = forms.filter((f) => f.base === s.id);
   return (
-    <section className="block profileGuide">
+    <section className="block profileGuide" id="field">
       <div className="row toolTitle">
         <h2>{list.length ? 'Alternate forms' : 'Field guide'}</h2>
         <div className="actions">

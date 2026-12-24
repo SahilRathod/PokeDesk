@@ -12,6 +12,8 @@ import {
   familyStages,
   type Species,
 } from '@/domain/dex';
+import { evolutionMethods } from '@/domain/field';
+import { Appearance, Chapters, Routes } from './profile-tools';
 import notes from '@/domain/notes.json';
 import conditions from '@/domain/evolution.json';
 import { Icon } from './icons';
@@ -101,7 +103,7 @@ export async function Poster({ s }: { s: Species }) {
             <Icon name="down" size={16} />
           </a>
         </div>
-        <Effects />
+        <Effects type={s.types[0]} />
       </div>
     </section>
   );
@@ -109,6 +111,17 @@ export async function Poster({ s }: { s: Species }) {
 
 function Evolution({ s }: { s: Species }) {
   const stages = familyStages(s);
+  const choices = stages
+    .slice(1)
+    .flat()
+    .map((m) => ({
+      id: m.id,
+      name: m.name,
+      slug: m.slug,
+      from: dex[m.parent - 1].name,
+      methods: evolutionMethods(m.id),
+    }))
+    .filter((c) => c.methods.length);
   return (
     <section className="block" id="evolutions">
       <div className="row">
@@ -150,9 +163,7 @@ function Evolution({ s }: { s: Species }) {
               </div>
             ))}
           </div>
-          <p className="hint">
-            One evolution method per species. Requirements may vary by game and form.
-          </p>
+          {choices.length > 0 && <Routes key={s.id} choices={choices} current={s.id} />}
         </>
       )}
     </section>
@@ -162,6 +173,7 @@ export function Details({ s }: { s: Species }) {
   const best = s.stats.indexOf(Math.max(...s.stats));
   return (
     <div id="profile" className="paper" data-type={s.types[0]}>
+      <Chapters />
       <div className="block heading">
         <div>
           <span className="label accent">
@@ -200,7 +212,7 @@ export function Details({ s }: { s: Species }) {
           </div>
         ))}
       </dl>
-      <div className="block facts">
+      <div className="block facts" id="stats">
         <article>
           <div className="row">
             <h2>Base stats</h2>
@@ -244,6 +256,7 @@ export function Details({ s }: { s: Species }) {
           <p className="hint">Incoming damage before abilities and held items.</p>
         </article>
       </div>
+      <Appearance key={s.id} id={s.id} name={s.name} />
       <ProfileLinks s={s} />
       <Evolution s={s} />
       <aside className="note">

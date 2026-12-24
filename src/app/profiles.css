@@ -1,0 +1,529 @@
+/* The poster retains its screen-print inks in both reading themes. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #211e23;
+  --ink: #fff2da;
+  --line: #594a47;
+  --muted: #d0baad;
+  --red: #ff886d;
+  --panel: #322b2e;
+}
+:root[data-theme='dark']
+  :is(.poster, body:has(.poster) header.overlay, .collectionMeter, .showdown) {
+  --paper: #fff5e2;
+  --ink: #291a17;
+  --line: #d9bfaa;
+  --red: #dd2717;
+  --muted: #725e53;
+}
+:root[data-theme='dark'] header.overlay .open {
+  background: #211e23;
+  color: #fff2da;
+}
+:root[data-theme='dark']
+  :is(
+    thead,
+    th:first-child,
+    .fullChart th,
+    .track,
+    .slot:hover,
+    .choices button:hover,
+    .choices button:focus-visible,
+    .matchGrid button[aria-pressed='true'],
+    .matchGrid button:hover,
+    .recordGrid > a:hover,
+    .formGrid > a:hover,
+    .speciesLinks > a:hover
+  ) {
+  background-color: var(--panel);
+}
+:root[data-theme='dark']
+  :is(.matchGrid b, .fullChart button):is([data-value='1'], :not([data-value])) {
+  background: #504143;
+}
+:root[data-theme='dark']
+  :is(.typeTag, .accent, .note, .formGrid .label svg, .matchGrid svg, .recordGrid .label svg) {
+  color: color-mix(in srgb, var(--type) 28%, #fff6eb);
+}
+:root[data-theme='dark'] .track i {
+  background: color-mix(in srgb, var(--type) 65%, white);
+}
+:root[data-theme='dark'] :is(.transfer [role='alert'], .transfer .totals td:last-child) {
+  color: var(--red);
+}
+:root[data-theme='dark'] :is(input:not([type='range']), select, option) {
+  background-color: #30292c;
+}
+:root[data-theme='dark'] .viewer:not(.night) {
+  --paper: #fff5e2;
+  --ink: #291a17;
+  --muted: #725e53;
+  --line: #d9bfaa;
+}
+.themeSwitch {
+  width: 40px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.themeSwitch:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+@media (min-width: 921px) and (max-width: 1340px) {
+  header nav a svg,
+  .searchButton span,
+  .searchButton kbd {
+    display: none;
+  }
+  .searchButton {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  header nav {
+    margin-left: 0;
+    gap: 1.5vw;
+  }
+}
+@media (max-width: 920px) {
+  header nav.open {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem 1.1rem;
+    max-height: calc(100svh - var(--nav));
+    overflow-y: auto;
+  }
+  header nav.open a {
+    border-bottom: 1px solid var(--line);
+    gap: 0.5rem;
+  }
+}
+@media (max-width: 370px) {
+  header .brand {
+    font-size: 1.3rem;
+  }
+  header .utilities button {
+    width: 37px;
+  }
+  header nav.open a {
+    font-size: 0.8rem;
+  }
+}
+
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  color: #fff6ce;
+}
+.atmosphere svg {
+  position: absolute;
+  animation: floatUp ease-in-out infinite;
+  fill: currentColor;
+}
+.poster[data-type='Fire'] .atmosphere {
+  color: #ffcc67;
+}
+.poster[data-type='Electric'] .atmosphere {
+  color: #904000;
+}
+.poster:is([data-type='Ice'], [data-type='Water'], [data-type='Grass']) .atmosphere svg {
+  animation-direction: reverse;
+}
+.poster:is([data-type='Flying'], [data-type='Dragon'], [data-type='Ground']) .atmosphere svg {
+  animation-name: gust;
+}
+@keyframes floatUp {
+  0% {
+    transform: translate(0, 9vh) rotate(-15deg);
+    opacity: 0;
+  }
+  42% {
+    opacity: 0.63;
+  }
+  100% {
+    transform: translate(34px, -15vh) rotate(19deg);
+    opacity: 0;
+  }
+}
+@keyframes gust {
+  from {
+    transform: translate(-6vw, 5vh);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.65;
+  }
+  to {
+    transform: translate(7vw, -5vh);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .poster h1,
+  .page h1,
+  .poster .jp {
+    animation: inkIn 0.68s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .poster .jp {
+    animation-duration: 0.42s;
+  }
+  @keyframes inkIn {
+    from {
+      clip-path: inset(100% 0 0);
+      opacity: 0.18;
+    }
+    to {
+      clip-path: inset(-15% 0);
+      opacity: 1;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .poster:has(.halo) .frame h1 {
+      animation:
+        inkIn 0.68s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+        printScroll linear both;
+      animation-timeline: auto, view();
+      animation-range:
+        normal,
+        exit 0% exit 100%;
+    }
+    @keyframes printScroll {
+      to {
+        transform: translateY(-4vh);
+        opacity: 0.3;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atmosphere {
+    display: none;
+  }
+}
+
+.chapters {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  isolation: isolate;
+  justify-content: safe center;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.chapters a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1.1rem clamp(12px, 2.4vw, 42px);
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+  font-weight: 850;
+  font-stretch: 92%;
+  border-bottom: 3px solid transparent;
+}
+.chapters small {
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.chapters a:is(:hover, [aria-current]) {
+  color: var(--ink);
+  border-color: var(--red);
+}
+.chapters a[aria-current] small {
+  color: var(--red);
+}
+#profile > section,
+#stats {
+  scroll-margin-top: 62px;
+}
+#profile :focus-visible {
+  scroll-margin-top: 90px;
+}
+.colors {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) 1.5fr;
+  align-items: center;
+  gap: 2rem;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--paper) 94%, var(--type)),
+    var(--paper) 70%
+  );
+  border-bottom: 1px solid var(--line);
+}
+.colorText h2 {
+  margin: 0.5rem 0 1.6rem;
+  font-size: clamp(2rem, 3.3vw, 4.5rem);
+}
+.colorText p {
+  max-width: 36ch;
+  font-size: 0.83rem;
+  margin-bottom: 0;
+}
+.colorSwitch,
+.pathSelector {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+}
+:is(.colorSwitch, .pathSelector) button {
+  padding: 0.68rem 1.05rem;
+  border-radius: 40px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.25;
+  min-height: 42px;
+}
+:is(.colorSwitch, .pathSelector) button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--ink);
+}
+:is(.colorSwitch, .pathSelector) button[aria-pressed='false']:hover {
+  text-decoration: underline;
+}
+.plates {
+  width: min(100%, 528px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-self: center;
+  position: relative;
+  gap: 1rem 6%;
+}
+.plate {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    transparent 46%,
+    var(--line) 46.4%,
+    transparent 47%,
+    transparent 66%,
+    var(--line) 66.4%,
+    transparent 67%
+  );
+}
+.plate img {
+  width: 92%;
+  height: 92%;
+  position: absolute;
+}
+.plates .label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+}
+.plates .label:last-child svg {
+  color: var(--red);
+}
+.plates.split {
+  max-width: 250px;
+}
+.split .plate,
+.wipe {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.split .plate {
+  background-color: var(--paper);
+  border-radius: 50%;
+}
+.wipe {
+  position: relative;
+}
+.wipe span {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.wipe span:after {
+  content: '↔';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--ink);
+  font-size: 1.25rem;
+  color: var(--paper);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+.wipe input {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.wipe:focus-within {
+  outline: 2px dashed var(--red);
+  outline-offset: 3px;
+}
+.paths {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.4rem;
+}
+.pathSelector {
+  display: flex;
+  flex-wrap: wrap;
+  border: none;
+  padding: 0;
+}
+.pathSelector button {
+  border: 1px solid var(--line);
+}
+.pathContent h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  line-height: 1.2;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pathContent .row {
+  margin: 1rem 0;
+  gap: 0.35rem;
+}
+.pathContent input {
+  width: min(100%, 420px);
+  margin-bottom: 1rem;
+}
+.pathList {
+  list-style: none;
+  padding: 0;
+  max-height: 23rem;
+  overflow-y: auto;
+}
+.pathList li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.3fr 2fr 1fr;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-block-start: 1px solid var(--line);
+}
+.pathList a {
+  font-size: 0.9rem;
+  justify-self: end;
+}
+.versionTraits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 3rem;
+  padding: 1.4rem 0;
+  border-block: 1px solid var(--line);
+  margin: 1.4rem 0;
+}
+.versionTraits dd {
+  font-weight: 800;
+  margin-top: 0.34rem;
+}
+.slotDetails {
+  grid-column: 1/-1;
+}
+.slotDetails summary {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 740;
+  padding: 0.4rem 0;
+}
+.slotDetails ul {
+  padding: 0.7rem 1rem;
+  list-style: none;
+  background: color-mix(in srgb, var(--paper) 88%, var(--line));
+  border-radius: 0.7rem;
+}
+.slotDetails li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  padding: 0.28rem 0;
+  font-size: 0.9rem;
+}
+.slotDetails b {
+  min-width: 6em;
+}
+@media (max-width: 850px) {
+  .colors {
+    grid-template-columns: 1fr;
+    gap: 1.55rem;
+    text-align: center;
+  }
+  .colorText p {
+    margin-inline: auto;
+  }
+  .chapters small {
+    display: none;
+  }
+  .chapters a {
+    font-size: 0.73rem;
+    letter-spacing: 0.025em;
+  }
+  .pathList li {
+    grid-template-columns: 1fr;
+    gap: 0.42rem;
+  }
+  .pathList li span:empty {
+    display: none;
+  }
+  .pathList a {
+    justify-self: start;
+  }
+}
+@media (max-width: 730px) {
+  #profile > section,
+  #stats {
+    scroll-margin-top: 68px;
+  }
+  .chapters {
+    margin-inline: calc(-1 * var(--rail));
+    padding-inline: 5px;
+    scrollbar-width: none;
+  }
+  .chapters a {
+    padding: 1rem 1.7vw;
+    font-size: clamp(0.62rem, 2.68vw, 0.82rem);
+    letter-spacing: 0.01em;
+  }
+  .colorSwitch button {
+    font-size: 0.8rem;
+    padding-inline: 0.73rem;
+  }
+  .plates .label {
+    font-size: 0.65rem;
+  }
+  .guide .encounterSearch select,
+  .moveHead + .moveSearch select,
+  .moveHead + .moveSearch button {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+  .versionTraits {
+    gap: 1rem 1.5rem;
+  }
+}

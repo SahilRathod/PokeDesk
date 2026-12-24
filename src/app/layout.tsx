@@ -3,6 +3,10 @@ import { DeskProvider, Header } from './desk';
 import './style.css';
 import './guide.css';
 import './studio.css';
+import './profiles.css';
+
+const setTheme =
+  "try{if(localStorage.getItem('pokedesk.theme.v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}";
 
 export const metadata: Metadata = {
   title: { default: 'PokeDesk · National Pokédex', template: '%s · PokeDesk' },
@@ -11,7 +15,10 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: setTheme }} />
+      </head>
       <body>
         <DeskProvider>
           <a className="skip" href="#main">
@@ -22,7 +29,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <footer>
             Unofficial field guide <span>✦</span> Data and artwork via{' '}
             <a href="https://pokeapi.co/">PokéAPI</a> &amp;{' '}
-            <a href="https://github.com/HybridShivam/Pokemon">HybridShivam</a>
+            <a href="https://github.com/HybridShivam/Pokemon">HybridShivam</a> ·{' '}
+            <a href="https://github.com/cristobalmitchell/pokedex/blob/main/DATA_LICENSE.md">
+              Artwork credits
+            </a>
           </footer>
         </DeskProvider>
       </body>

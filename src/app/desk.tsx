@@ -270,6 +270,49 @@ const links: [string, string, IconName][] = [
   ['/team', 'My team', 'team'],
   ['/me/favorites', 'Favorites', 'heart'],
 ];
+function ThemeSwitch() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme === 'dark');
+  }, []);
+  return (
+    <button
+      className="themeSwitch"
+      title={dark ? 'Use light theme' : 'Use dark theme'}
+      aria-label="Dark theme"
+      aria-pressed={dark}
+      onClick={() => {
+        const next = dark ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        setDark(!dark);
+        try {
+          localStorage.setItem('pokedesk.theme.v1', next);
+        } catch {}
+      }}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="21"
+        height="21"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {dark ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </>
+        ) : (
+          <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+        )}
+      </svg>
+    </button>
+  );
+}
 export function Header() {
   const path = usePathname();
   const { pick } = useDesk();
@@ -304,6 +347,7 @@ export function Header() {
         ))}
       </nav>
       <div className="utilities">
+        <ThemeSwitch />
         <button
           className="random"
           title="Random Pokémon"

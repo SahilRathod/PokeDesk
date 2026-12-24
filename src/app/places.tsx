@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { dex, number, numerals, homeRegion, getSpecies } from '@/domain/dex';
 import {
   games,
+  encounterFilters,
+  slotDetails,
   regions,
   hasSpots,
   hasMoves,
@@ -53,12 +55,25 @@ function SpotTable({ rows }: { rows: ReturnType<typeof spots> }) {
               <b>{r.place}</b>
             </div>
             <div>
-              <span className="label">
-                {r.method}
-                {r.conditional ? ' *' : ''}
-              </span>
+              <span className="label">{r.method}</span>
               Lv. {r.lo === r.hi ? r.lo : r.lo + '–' + r.hi}
             </div>
+            {r.conditional && (
+              <details className="slotDetails">
+                <summary>Encounter conditions</summary>
+                <ul>
+                  {slotDetails(r.rules).map((slot, i) => (
+                    <li key={i}>
+                      <b>
+                        Lv. {slot.lo}
+                        {slot.hi !== slot.lo && '–' + slot.hi}
+                      </b>
+                      {slot.labels.join(' · ') || 'No additional conditions recorded'}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </article>
         );
       })}
@@ -158,8 +173,9 @@ export function Places({ kind, slug, args }: { kind: string; slug?: string; args
   if (args.species && !s) notFound();
   const pool = s ? recordedGames(s.id) : games.filter((g) => hasSpots(g.id));
   const list = game ? [game] : pool;
+  const filter = encounterFilters.find(([id]) => id === args.filter)?.[0] ?? '';
   const results = list
-    .flatMap((g) => spots(g.id, s?.id))
+    .flatMap((g) => spots(g.id, s?.id, filter))
     .filter((r) => match(dex[r.pid - 1].name + ' ' + r.place + ' ' + r.method + ' ' + r.region));
   const path = slug ? root + '/' + slug : root;
   const { rows, nav } = pages(path, args, results, 24);
@@ -195,8 +211,9 @@ export function Places({ kind, slug, args }: { kind: string; slug?: string; args
             <div className="recordSection">
               <h2>Move lists</h2>
               <p className="hint">
-                {learn.length} species with learning records{args.learn ? ' matching this search' : ''}.
-                Open a profile to see how it learns each move in {game.name}.
+                {learn.length} species with learning records
+                {args.learn ? ' matching this search' : ''}. Open a profile to see how it learns
+                each move in {game.name}.
               </p>
               <form className="filters" action={path} key={args.learn ?? ''}>
                 <input
@@ -229,7 +246,11 @@ export function Places({ kind, slug, args }: { kind: string; slug?: string; args
           )}
         </>
       )}
-      <form className="filters" action={path} key={game?.slug + ':' + q + (s?.slug ?? '')}>
+      <form
+        className="filters encounterSearch"
+        action={path}
+        key={filter + game?.slug + ':' + q + (s?.slug ?? '')}
+      >
         {s && <input type="hidden" name="species" value={s.slug} />}
         <input
           name="q"
@@ -248,6 +269,20 @@ export function Places({ kind, slug, args }: { kind: string; slug?: string; args
             ))}
           </select>
         )}
+        <select name="filter" aria-label="Encounter condition" defaultValue={filter}>
+          <option value="">All conditions</option>
+          {['Time', 'Season', 'Weather'].map((group) => (
+            <optgroup key={group} label={group}>
+              {encounterFilters
+                .filter(([, label]) => label.startsWith(group + ' '))
+                .map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label.slice(group.length + 1)}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
         <button className="button">Search</button>
       </form>
       <div className="row">
@@ -257,8 +292,8 @@ export function Places({ kind, slug, args }: { kind: string; slug?: string; args
         </Link>
       </div>
       <p className="hint">
-        Default forms only. Levels span recorded slots. An asterisk (*) marks records with conditions
-        such as time or weather.
+        Default forms only. Expand conditions to see which levels, times and weather go together.
+        Filters include only explicitly recorded conditions.
       </p>
       {rows.length ? (
         <SpotTable rows={rows} />

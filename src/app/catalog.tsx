@@ -22,6 +22,8 @@ import {
   versions,
   machineFor,
   stoneFor,
+  moveAt,
+  hasMoves,
   type Form,
 } from '@/domain/field';
 import { Icon, TypeIcon } from './icons';
@@ -174,7 +176,11 @@ export function Directory({ kind, args }: { kind: string; args: Params }) {
           {rows.map((r) => (
             <Link key={r.slug} data-type={r.color} href={root + '/' + r.slug} prefetch={false}>
               <span className="label">
-                {r.color ? <TypeIcon index={types.indexOf(r.color)} /> : <Icon name="star" size={13} />}
+                {r.color ? (
+                  <TypeIcon index={types.indexOf(r.color)} />
+                ) : (
+                  <Icon name="star" size={13} />
+                )}
                 {r.tag}
               </span>
               <strong>{r.name}</strong>
@@ -205,7 +211,8 @@ function FormDetail({ f }: { f: Form }) {
   const stone = stoneFor(f);
   const best = f.stats.reduce((a, b) => a + b, 0);
   const siblings = forms.filter((r) => r.base === s.id && r.id !== f.id);
-  const versions = games.filter((g) => g.group === f.introduced);
+  const debut = games.filter((g) => g.group === f.introduced);
+  const lists = versions.filter((g) => hasMoves(f.id, g.group));
   return (
     <div data-type={f.types[0]}>
       <div className="formHero">
@@ -232,7 +239,7 @@ function FormDetail({ f }: { f: Form }) {
         ]}
       />
       <div className="actions">
-        {versions.map((v) => (
+        {debut.map((v) => (
           <Link className="button outline" key={v.id} href={'/guide/games/' + v.slug}>
             {v.name}
           </Link>
@@ -290,6 +297,31 @@ function FormDetail({ f }: { f: Form }) {
           </table>
         </div>
       </div>
+      <div className="recordSection">
+        <h2>Moves by game</h2>
+        {lists.length ? (
+          <>
+            <p className="hint">
+              Recorded for {f.name}.
+              {f.group === 'Mega' &&
+                ' Mega Evolutions use the moves their base Pokémon knows when it transforms.'}
+            </p>
+            <div className="actions">
+              {lists.map((g) => (
+                <Link
+                  className="button outline"
+                  key={g.id}
+                  href={'/pokemon/' + s.slug + '/moves?form=' + f.slug + '&game=' + g.slug}
+                >
+                  {g.name}
+                </Link>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p>No separate move records for this form in the eight supported games.</p>
+        )}
+      </div>
       {siblings.length > 0 && (
         <div className="recordSection">
           <h2>Other forms</h2>
@@ -307,11 +339,14 @@ export function RecordDetail({ kind, slug, args }: { kind: string; slug: string;
     return <FormDetail f={f} />;
   }
   if (kind === 'moves') {
-    const m = moves.find((r) => r.slug === slug);
-    if (!m) notFound();
-    const available = versions.filter((g) => learners(m.id, g.group).length > 0);
+    const current = moves.find((r) => r.slug === slug);
+    if (!current) notFound();
+    const available = versions.filter((g) => learners(current.id, g.group).length > 0);
     const game = versions.find((g) => g.slug === args.game) ?? available[0] ?? versions[0];
-    const ids = new Set(learners(m.id, game.group));
+    const m = moveAt(current, game.group);
+    const learned = learners(m.id, game.group);
+    const ids = new Set(learned.filter((id) => id <= dex.length));
+    const variants = forms.filter((f) => learned.includes(f.id));
     const tm = machineFor(m.id, game.group);
     const { rows, nav } = pages(
       path,
@@ -336,7 +371,10 @@ export function RecordDetail({ kind, slug, args }: { kind: string; slug: string;
           ]}
         />
         {m.effect && <p className="recordIntro">{m.effect}</p>}
-        <p className="hint">Move stats use the current snapshot. Older titles can differ.</p>
+        <p className="hint">
+          {game.name} · Power, accuracy and PP include recorded changes. Effect text uses the
+          current entry.
+        </p>
         {m.kind !== 'Status' && (
           <div className="actions">
             <Link
@@ -377,13 +415,44 @@ export function RecordDetail({ kind, slug, args }: { kind: string; slug: string;
             <SpeciesLinks
               records={rows}
               href={(s) =>
-                '/pokemon/' + s.slug + '/moves?game=' + game.slug + '&q=' + encodeURIComponent(m.name)
+                '/pokemon/' +
+                s.slug +
+                '/moves?game=' +
+                game.slug +
+                '&q=' +
+                encodeURIComponent(m.name)
               }
             />
           ) : (
-            <p>No learning records for this game pair in the snapshot.</p>
+            <p>No default-form learning records for this game pair.</p>
           )}
           {nav}
+          {variants.length > 0 && (
+            <div className="recordSection">
+              <h2>Forms with records</h2>
+              <div className="chipRow">
+                {variants.map((f) => (
+                  <Link
+                    prefetch={false}
+                    className="button outline"
+                    key={f.id}
+                    href={
+                      '/pokemon/' +
+                      dex[f.base - 1].slug +
+                      '/moves?form=' +
+                      f.slug +
+                      '&game=' +
+                      game.slug +
+                      '&q=' +
+                      encodeURIComponent(m.name)
+                    }
+                  >
+                    {f.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -439,7 +508,9 @@ export function RecordDetail({ kind, slug, args }: { kind: string; slug: string;
               return (
                 <Link
                   key={g + '-' + mid}
-                  href={'/guide/moves/' + m.slug + '?game=' + games.find((v) => v.group === g)?.slug}
+                  href={
+                    '/guide/moves/' + m.slug + '?game=' + games.find((v) => v.group === g)?.slug
+                  }
                 >
                   <span className="label">{pairName(+g)}</span>
                   <strong>{m.name}</strong>
@@ -486,9 +557,11 @@ export function RecordDetail({ kind, slug, args }: { kind: string; slug: string;
           {nav}
         </div>
       )}
-      {!it.effect && !it.targets.length && !it.moves.length && !holders.length && !related.length && (
-        <p>Further item details are unavailable in this snapshot.</p>
-      )}
+      {!it.effect &&
+        !it.targets.length &&
+        !it.moves.length &&
+        !holders.length &&
+        !related.length && <p>Further item details are unavailable in this snapshot.</p>}
     </>
   );
 }

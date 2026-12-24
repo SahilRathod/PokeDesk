@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Atmosphere } from './atmosphere';
 import { Icon } from './icons';
 
 const motionKey = 'pokedesk.motion.v1';
 
-export function Effects() {
+export function Effects({ type }: { type: string }) {
   const button = useRef<HTMLButtonElement>(null);
   const [motion, setMotion] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -78,6 +79,7 @@ export function Effects() {
     <>
       {motion && visible && foreground && (
         <>
+          <Atmosphere type={type} />
           <img
             className="flecks"
             src="/flecks.gif"

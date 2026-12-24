@@ -6,6 +6,7 @@ import { Icon } from './icons';
 export function Art({
   id,
   hero = false,
+  shiny = false,
   custom = false,
   gif = false,
   name = '',
@@ -13,6 +14,7 @@ export function Art({
 }: {
   id: number;
   hero?: boolean;
+  shiny?: boolean;
   custom?: boolean;
   gif?: boolean;
   name?: string;
@@ -28,7 +30,7 @@ export function Art({
   const num = String(id).padStart(4, '0');
   const local = '/media/' + num + '/';
   const native = hero ? !custom || attempt > 0 : attempt > 0;
-  const remote = '/art/' + (hero ? 'poster-' : 'card-') + id;
+  const remote = '/art/' + (hero ? 'poster-' : shiny ? 'shiny-' : 'card-') + id;
   const src =
     attempt > (hero && !custom ? 0 : 1) ? null : hero && !native ? local + 'poster.png' : remote;
   const active = player === 'loading' || player === 'playing';
@@ -59,11 +61,17 @@ export function Art({
         <Image
           key={attempt}
           src={src}
-          alt={hero ? name : ''}
+          alt={name}
           width={hero ? 1280 : 475}
           height={hero ? 1280 : 475}
           className={'art' + (player === 'playing' ? ' concealed' : '')}
-          sizes={hero ? '(max-width: 700px) 96vw, 640px' : '(max-width: 600px) 38vw, 186px'}
+          sizes={
+            hero
+              ? '(max-width: 700px) 96vw, 640px'
+              : name
+                ? '(max-width: 600px) 43vw, 232px'
+                : '(max-width: 600px) 38vw, 186px'
+          }
           quality={hero ? 92 : 82}
           unoptimized={native}
           loading={hero ? 'eager' : 'lazy'}
