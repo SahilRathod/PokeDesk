@@ -200,10 +200,10 @@ export function Chart({ initial }: { initial: string[] }) {
   );
 }
 
-export function Collection() {
+export function Collection({ initialGen = '' }: { initialGen?: string }) {
   const { caught, persistent, ready } = useDesk();
   const [filter, setFilter] = useState('All');
-  const [gen, setGen] = useState('');
+  const [gen, setGen] = useState(initialGen);
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(24);
   const visible = search(q, '', gen).filter(

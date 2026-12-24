@@ -186,6 +186,8 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
 }
 
 const links: [string, string, IconName][] = [
+  ['/me', 'Trainer card', 'trainer'],
+  ['/gallery', 'Gallery', 'gallery'],
   ['/pokedex', 'Pokédex', 'grid'],
   ['/discover', 'Discover', 'star'],
   ['/guide', 'Field guide', 'book'],
@@ -258,6 +260,7 @@ export function Header() {
         {links.map(([url, label, icon]) => (
           <Link
             key={url}
+            className={url === '/me' || url === '/gallery' ? 'extraNav' : undefined}
             href={url}
             prefetch={false}
             aria-current={
@@ -271,6 +274,26 @@ export function Header() {
         ))}
       </nav>
       <div className="utilities">
+        <Link
+          className="navExtra"
+          prefetch={false}
+          href="/gallery"
+          title="Art gallery"
+          aria-label="Art gallery"
+          aria-current={path === '/gallery' ? 'page' : undefined}
+        >
+          <Icon name="gallery" size={21} />
+        </Link>
+        <Link
+          className="navExtra"
+          prefetch={false}
+          href="/me"
+          title="Trainer card"
+          aria-label="Trainer card"
+          aria-current={path === '/me' ? 'page' : undefined}
+        >
+          <Icon name="trainer" size={22} />
+        </Link>
         <ThemeSwitch />
         <button
           className="random"

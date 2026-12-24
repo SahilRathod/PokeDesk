@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { previewOptions } from '@/domain/previews';
 import { stageMedia } from '@/domain/media';
 import mediaSizes from '@/domain/media-sizes.json';
 import {
@@ -79,6 +80,7 @@ export async function Poster({ s }: { s: Species }) {
           <div className="subject">
             <Art
               hero
+              original={Math.min(...previewOptions(s.id)[0].size) > 1280}
               name={s.name}
               sprite={sprite.length ? sprite : undefined}
               id={s.id}

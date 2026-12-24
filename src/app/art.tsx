@@ -5,6 +5,8 @@ import { Icon } from './icons';
 
 export function Art({
   id,
+  original = false,
+  print = false,
   hero = false,
   shiny = false,
   custom = false,
@@ -13,6 +15,8 @@ export function Art({
   sprite,
 }: {
   id: number;
+  original?: boolean;
+  print?: boolean;
   hero?: boolean;
   shiny?: boolean;
   custom?: boolean;
@@ -24,19 +28,23 @@ export function Art({
   const [player, setPlayer] = useState<'still' | 'loading' | 'playing' | 'error'>('still');
   const [size, setSize] = useState<number[]>([]);
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
-  const [zoom, setZoom] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const mainImage = useRef<HTMLImageElement>(null);
   const num = String(id).padStart(4, '0');
   const local = '/media/' + num + '/';
   const native = hero ? !custom || attempt > 0 : attempt > 0;
   const remote = '/art/' + (hero ? 'poster-' : shiny ? 'shiny-' : 'card-') + id;
   const src =
-    attempt > (hero && !custom ? 0 : 1) ? null : hero && !native ? local + 'poster.png' : remote;
+    print && attempt === 0
+      ? '/art/poster-' + id
+      : attempt > (hero && !custom ? 0 : 1)
+        ? null
+        : hero && !native
+          ? local + 'poster.png'
+          : remote;
   const active = player === 'loading' || player === 'playing';
   useEffect(() => {
     if (!active) return;
-    const stage = dialog.current?.closest('.stage');
+    const stage = mainImage.current?.closest('.stage');
     const stop = () => {
       if (document.hidden) setPlayer('still');
     };
@@ -59,6 +67,7 @@ export function Art({
       )}
       {src ? (
         <Image
+          ref={mainImage}
           key={attempt}
           src={src}
           alt={name}
@@ -73,7 +82,7 @@ export function Art({
                 : '(max-width: 600px) 38vw, 186px'
           }
           quality={hero ? 92 : 82}
-          unoptimized={native}
+          unoptimized={native || print}
           loading={hero ? 'eager' : 'lazy'}
           fetchPriority={hero ? 'high' : 'auto'}
           onError={() => {
@@ -132,8 +141,6 @@ export function Art({
             onClick={() => {
               setPlayer('still');
               setOpen(true);
-              setZoom(false);
-              dialog.current?.showModal();
             }}
           >
             <svg
@@ -150,64 +157,127 @@ export function Art({
               <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
             </svg>
           </button>
-          <dialog
-            className={'viewer' + (dark ? ' night' : '')}
-            ref={dialog}
-            aria-label={name + ' artwork'}
-            onClose={() => setOpen(false)}
-          >
-            {open && (
-              <>
-                <div className="viewerHead">
-                  <span className="label">Nº {num}</span>
-                  <strong>{name}</strong>
-                  <button
-                    className="round"
-                    aria-label="Close artwork"
-                    onClick={() => dialog.current?.close()}
-                  >
-                    <Icon name="cross" />
-                  </button>
-                </div>
-                <div className={'viewerCanvas' + (zoom ? ' fullPixels' : '')} key={String(zoom)}>
-                  <img
-                    alt={name}
-                    src={src}
-                    width={size[0]}
-                    height={size[1]}
-                    onLoad={(e) => {
-                      const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-                      if (w !== size[0] || h !== size[1]) setSize([w, h]);
-                    }}
-                  />
-                </div>
-                <div className="viewerActions">
-                  <span>{size.join(' × ')} px</span>
-                  <button onClick={() => setZoom(!zoom)} aria-pressed={zoom}>
-                    {zoom ? 'Fit' : 'Actual size'}
-                  </button>
-                  <button onClick={() => setDark(!dark)} aria-pressed={dark}>
-                    {dark ? 'Light background' : 'Dark background'}
-                  </button>
-                  {sprite && (
-                    <a
-                      href={
-                        'https://github.com/PokeAPI/sprites/blob/master/sprites/pokemon/other/showdown/' +
-                        id +
-                        '.gif'
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      View GIF source · {sprite.join(' × ')} ↗
-                    </a>
-                  )}
-                </div>
-              </>
-            )}
-          </dialog>
+          {open && (
+            <Viewer
+              name={name}
+              id={id}
+              sprite={sprite}
+              src={original && native ? '/art/full-' + id : src}
+              fallback={src}
+              close={() => setOpen(false)}
+            />
+          )}
         </>
       )}
     </>
+  );
+}
+
+export function Viewer({
+  name,
+  id,
+  src,
+  fallback,
+  close,
+  sprite,
+}: {
+  name: string;
+  id: number;
+  src: string;
+  fallback?: string;
+  close: () => void;
+  sprite?: number[];
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [dark, setDark] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  const [size, setSize] = useState<number[]>([]);
+  const [failed, setFailed] = useState(0);
+  const asset = failed === 0 ? src : failed === 1 && fallback !== src ? fallback : undefined;
+  useEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog
+      className={'viewer' + (dark ? ' night' : '')}
+      ref={dialog}
+      aria-label={name + ' artwork'}
+      onClose={(e) => {
+        if (!e.currentTarget.open) close();
+      }}
+    >
+      <div className="viewerHead">
+        <span className="label">Nº {String(id).padStart(4, '0')}</span>
+        <strong>{name}</strong>
+        <button
+          className="round"
+          aria-label="Close artwork"
+          onClick={() => dialog.current?.close()}
+        >
+          <Icon name="cross" />
+        </button>
+      </div>
+      <div className={'viewerCanvas' + (zoom ? ' fullPixels' : '')}>
+        {asset ? (
+          <img
+            alt={name}
+            src={asset}
+            onError={() => setFailed((n) => n + 1)}
+            onLoad={(e) => setSize([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])}
+          />
+        ) : (
+          <p role="alert">
+            Original artwork is unavailable.{' '}
+            <button className="button outline" onClick={() => setFailed(0)}>
+              Retry
+            </button>
+          </p>
+        )}
+      </div>
+      <div className="viewerActions">
+        <span aria-live="polite">
+          {!asset
+            ? 'Unavailable'
+            : size.length
+              ? size.join(' × ') + ' px' + (failed ? ' · preview' : '')
+              : 'Loading artwork…'}
+        </span>
+        <button
+          disabled={!size.length}
+          onClick={() => {
+            const canvas = dialog.current?.querySelector('.viewerCanvas');
+            setZoom(!zoom);
+            if (canvas && !zoom)
+              requestAnimationFrame(() =>
+                canvas.scrollTo(
+                  (canvas.scrollWidth - canvas.clientWidth) / 2,
+                  (canvas.scrollHeight - canvas.clientHeight) / 2,
+                ),
+              );
+          }}
+          aria-pressed={zoom}
+        >
+          {zoom ? 'Fit' : 'Actual size'}
+        </button>
+        <button onClick={() => setDark(!dark)} aria-pressed={dark}>
+          {dark ? 'Light background' : 'Dark background'}
+        </button>
+        {sprite && (
+          <a
+            href={
+              'https://github.com/PokeAPI/sprites/blob/master/sprites/pokemon/other/showdown/' +
+              id +
+              '.gif'
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View GIF source · {sprite.join(' × ')} ↗
+          </a>
+        )}
+      </div>
+    </dialog>
   );
 }

@@ -1,4 +1,18 @@
 const paths = {
+  trainer: (
+    <g>
+      <circle cx="12" cy="12" r="9.7" />
+      <circle cx="12" cy="9" r="3.1" />
+      <path d="M5.2 18.7a7.5 7.5 0 0113.6 0" />
+    </g>
+  ),
+  gallery: (
+    <g>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <circle cx="9" cy="9" r="1.6" />
+      <path d="m4 18 5-5 3 3 4-5 5 6" />
+    </g>
+  ),
   ball: (
     <g stroke="none" fill="currentColor" transform="rotate(-28 12 12)">
       <path d="M.35 10.9a11.7 11.7 0 0 1 23.3 0h-6.8a5 5 0 0 0-9.7 0zM.35 13.1a11.7 11.7 0 0 0 23.3 0h-6.8a5 5 0 0 1-9.7 0z" />
@@ -15,7 +29,9 @@ const paths = {
       )}
     </>
   ),
-  book: <path d="M12 6c-2-2-6-2.75-10-2v15c4-.75 8 0 10 2 2-2 6-2.75 10-2V4c-4-.75-8 0-10 2Zm0 0v15" />,
+  book: (
+    <path d="M12 6c-2-2-6-2.75-10-2v15c4-.75 8 0 10 2 2-2 6-2.75 10-2V4c-4-.75-8 0-10 2Zm0 0v15" />
+  ),
   compare: <path d="M3 7h17l-4-4M21 17H4l4 4" />,
   team: (
     <>

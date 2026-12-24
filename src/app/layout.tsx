@@ -5,6 +5,7 @@ import './guide.css';
 import './studio.css';
 import './profiles.css';
 import './planning.css';
+import './edition.css';
 import { origin } from './seo';
 
 const setTheme =
