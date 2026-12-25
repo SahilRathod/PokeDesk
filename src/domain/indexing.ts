@@ -13,6 +13,7 @@ export function publicPaths() {
     '/',
     '/pokedex',
     '/discover',
+    '/explore',
     '/gallery',
     '/compare',
     '/guide',

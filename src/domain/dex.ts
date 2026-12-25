@@ -20,16 +20,18 @@ function normalize(text: string) {
     .replaceAll('♂', 'm')
     .replace(/[^\p{L}\p{N}]/gu, '');
 }
+// Build the multilingual index only on the first text lookup.
+let searchIndex: string[][] | undefined;
 export function search(term = '', type = '', generation = '') {
   const q = normalize(term);
+  const numeric = /^\d+$/.test(q);
+  if (q && !numeric) searchIndex ??= dex.map((s) => [s.name, s.slug, s.japanese].map(normalize));
   return dex.filter(
     (s) =>
       (!type || s.types.includes(type)) &&
       (!generation || String(s.generation) === generation) &&
       (!q ||
-        (/^\d+$/.test(q)
-          ? s.id === Number(q)
-          : [s.name, s.slug, s.japanese].some((value) => normalize(value).includes(q)))),
+        (numeric ? s.id === Number(q) : searchIndex![s.id - 1].some((value) => value.includes(q)))),
   );
 }
 export function defense(s: Species) {
