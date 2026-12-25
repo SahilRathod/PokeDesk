@@ -42,9 +42,12 @@ function Neighbor({ s, prev = false }: { s: Species; prev?: boolean }) {
     </Link>
   );
 }
-export async function Poster({ s }: { s: Species }) {
+export function posterMedia(s: Species) {
   const folder = process.cwd() + '/public/media/' + number(s.id);
-  const { custom, gif } = await stageMedia(folder);
+  return stageMedia(folder);
+}
+export async function Poster({ s }: { s: Species }) {
+  const { custom, gif } = await posterMedia(s);
   const sprite = mediaSizes[s.id - 1].slice(2);
   const width = Math.min(1000, Math.max(460, s.name.length * 133));
   return (

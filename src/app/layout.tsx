@@ -36,7 +36,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <a href="https://github.com/HybridShivam/Pokemon">HybridShivam</a> ·{' '}
             <a href="https://github.com/cristobalmitchell/pokedex/blob/main/DATA_LICENSE.md">
               Artwork credits
-            </a>
+            </a>{' '}
+            · <a href="https://www.wikidex.net/">WikiDex</a>
           </footer>
         </DeskProvider>
       </body>
