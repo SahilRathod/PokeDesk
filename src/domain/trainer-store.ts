@@ -1,25 +1,29 @@
-import { randomBytes, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { mkdirSync, realpathSync } from 'node:fs';
 import { decode, encode, blank } from './progress.ts';
 import { learnset } from './learnset.ts';
-import { publicOrigin } from './origin.ts';
+import {
+  ttl,
+  stepLifetime,
+  newToken,
+  digest,
+  type Registration,
+  type Account,
+  type Ceremony,
+} from './trainer-core.ts';
+export { ttl, stepLifetime, newToken, syncOrigin, type Ceremony } from './trainer-core.ts';
 
-export const ttl = 7 * 86400;
-export const stepLifetime = 180;
-
-export function syncOrigin(value?: string) {
-  if (!value) return;
-  const url = new URL(value);
-  if (url.hostname === 'localhost' && url.protocol === 'http:' && url.href === url.origin + '/')
-    return url.origin;
-  return publicOrigin(value);
+export function syncHost() {
+  return (
+    process.env.POKEDESK_SYNC_ORIGIN ??
+    (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : undefined)
+  );
 }
-
-export const newToken = () => randomBytes(32).toString('base64url');
-const digest = (token: string) => createHash('sha256').update(token).digest('hex');
-
+let store: Trainers | undefined;
+export function trainerStore() {
+  return (store ??= new Trainers(storeFile(process.env.POKEDESK_DATA_DIR || 'private/sync')));
+}
 export function storeFile(dir: string) {
   const folder = resolve(dir);
   mkdirSync(folder, { recursive: true, mode: 0o700 });
@@ -28,10 +32,6 @@ export function storeFile(dir: string) {
     throw Error('Choose a private data directory');
   return resolve(folder, 'trainers.sqlite');
 }
-type Registration = { id: string; publicKey: Uint8Array; counter: number };
-type Account = { handle: string; revision: number; data: string; updated: number };
-export type Ceremony = 'register' | 'login' | 'remove';
-
 export class Trainers {
   db: DatabaseSync;
   constructor(path: string) {
