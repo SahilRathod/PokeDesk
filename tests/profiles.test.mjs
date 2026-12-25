@@ -1,4 +1,4 @@
-import { previewOptions } from '../src/domain/previews.ts';
+import { previewOptions, wikiRoot } from '../src/domain/previews.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dex } from '../src/domain/dex.ts';
@@ -122,12 +122,35 @@ test('the poster uses the largest measured alternative and keeps a fallback', ()
   const sets = dex.map((s) => previewOptions(s.id));
   for (const options of sets) {
     assert.ok(options.length >= 2);
-    assert.ok(options.every((o) => o.url.startsWith('https://raw.githubusercontent.com/')));
+    for (const option of options) {
+      assert.equal(new URL(option.url).protocol, 'https:');
+      if (option.source === 'WikiDex') {
+        assert.ok(option.url.startsWith(wikiRoot));
+        assert.match(
+          option.url.slice(wikiRoot.length),
+          /^[a-f0-9]\/[a-f0-9]{2}\/latest\/\d{14}\/[a-zA-Z0-9_.%\-]+\.png$/,
+        );
+      } else assert.equal(new URL(option.url).hostname, 'raw.githubusercontent.com');
+    }
     assert.ok(Math.min(...options[0].size) >= Math.min(...options[1].size));
   }
-  assert.equal(sets.filter((o) => o[0].source !== 'HybridShivam').length, 138);
-  assert.equal(sets.filter((o) => Math.min(...o[0].size) >= 1280).length, 526);
+  assert.equal(sets.filter((o) => o[0].source !== 'HybridShivam').length, 298);
+  assert.equal(sets.filter((o) => Math.min(...o[0].size) >= 1280).length, 555);
   assert.deepEqual(sets[24][0].size, [1280, 1280]);
-  assert.deepEqual(sets[93][0].size, [823, 823]);
+  assert.deepEqual(sets[93][0].size, [910, 840]);
   assert.deepEqual(sets[918][0].size, [475, 475]);
+});
+
+test('each alternate print improves both the gallery floor and the available fallback order', () => {
+  const upgraded = dex
+    .map((s) => previewOptions(s.id))
+    .filter((row) => row[0].source === 'WikiDex');
+  assert.equal(upgraded.length, 225);
+  for (const [best, backup] of upgraded) {
+    assert.ok(Math.min(...best.size) > Math.min(...backup.size));
+    assert.ok(Math.min(...backup.size) < 1280);
+    assert.ok(Math.max(...best.size) <= 4096);
+  }
+  assert.equal(upgraded.filter(([best]) => Math.min(...best.size) >= 1280).length, 29);
+  assert.equal(new Set(upgraded.map(([best]) => best.url)).size, upgraded.length);
 });

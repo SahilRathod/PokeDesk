@@ -1,3 +1,4 @@
+import { verifiedMedia } from '../cloud/media.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -19,6 +20,8 @@ import { importQueue, approvedPair } from '../media-review.mjs';
 test('private media intake checks every pair before moving anything and never replaces files', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'desk-review-'));
   t.after(() => rm(root, { recursive: true, force: true }));
+  const media = join(root, 'public', 'media');
+  assert.deepEqual(await verifiedMedia(media, root), []);
   const dir = join(root, 'private', 'submissions', '0006');
   const record = join(root, 'private', 'reviews', '0006.json');
   const output = join(root, 'public', 'media', '0006');
@@ -73,7 +76,9 @@ test('private media intake checks every pair before moving anything and never re
   assert.deepEqual(await importQueue(root), { checked: 1, imported: 1 });
   assert.deepEqual(await importQueue(root), { checked: 1, imported: 0 });
   assert.equal(await approvedPair(output, 6, root), true);
+  assert.deepEqual(await verifiedMedia(media, root), ['0006']);
   await writeFile(join(output, 'poster.png'), 'different');
+  await assert.rejects(verifiedMedia(media, root), /Unverified Worker media/);
   await assert.rejects(importQueue(root), /Existing media differs/);
   assert.equal(await readFile(join(output, 'poster.png'), 'utf8'), 'different');
 });

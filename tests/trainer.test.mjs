@@ -23,15 +23,15 @@ function enroll(db) {
 
 test('gallery requires 1280 pixels on both axes and keeps smaller previews off the wall', () => {
   const index = galleryIndex(dex);
-  assert.equal(index.length, 526);
+  assert.equal(index.length, 555);
   assert.equal(new Set(index.map((r) => r.s.id)).size, index.length);
   assert(index.every((r) => r.edge >= 1280));
   assert.deepEqual(
     index.slice(0, 3).map((r) => r.s.name),
     ['Charizard', 'Pikachu', 'Rayquaza'],
   );
-  assert.equal(index.filter((r) => r.edge > 1280).length, 50);
-  assert.equal(galleryIndex(dex, '', 2048).length, 43);
+  assert.equal(index.filter((r) => r.edge > 1280).length, 79);
+  assert.equal(galleryIndex(dex, '', 2048).length, 46);
   const large = galleryIndex(dex, '', 3000, 'largest');
   assert.equal(large[0].edge, 3535);
   assert(large.every((r, i) => r.edge >= 3000 && (!i || r.edge <= large[i - 1].edge)));
@@ -132,4 +132,10 @@ test('a second server process can restore progress from the private SQLite file'
   } finally {
     reopened.db.close();
   }
+});
+
+test('gallery keeps both original dimensions and filters rectangular images by the shorter side', () => {
+  const print = galleryIndex(dex).find(({ s }) => s.id === 1);
+  assert.deepEqual([print.width, print.height, print.edge], [1450, 1338, 1338]);
+  assert(!galleryIndex(dex, '', 1400).some(({ s }) => s.id === 1));
 });
