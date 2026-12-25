@@ -19,7 +19,7 @@ Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English 
 | [Advanced filters](http://localhost:3000/pokedex?type=Fire&also=Flying&ability=Solar+Power&sort=speed) | Find dual types with a hidden ability and sort by speed. |
 | [For you](http://localhost:3000/explore?view=picks) | Find uncaught evolutions, defensive partners and matches to saved Pokémon. |
 | [Trainer card](http://localhost:3000/me) | Choose a partner, open a region’s collection and review your team. |
-| [Art gallery](http://localhost:3000/gallery) | Browse 526 high-resolution illustrations by type or size. Open a print for the original pixels. |
+| [Art gallery](http://localhost:3000/gallery) | Search 526 illustrations by name, number, generation, type or size. Open one to browse the full selection. |
 | [Largest prints](http://localhost:3000/gallery?size=3000&sort=largest) | Compare a fitted illustration with the 3,535 × 3,535 Skeledirge original. |
 | [Pokédex](http://localhost:3000/pokedex?type=Flying&gen=1) | Combine type, generation and name filters. Bookmark a result page. |
 | [Charizard](http://localhost:3000/pokemon/charizard) | Scroll from the poster to measurements, abilities, six base stats, defenses and evolution conditions. |
@@ -129,7 +129,9 @@ For a source upgrade, review the new revision and update `SOURCE` in the importe
 
 ## Artwork and motion
 
-The [gallery](http://localhost:3000/gallery) filters the measured sources by minimum native size, type and ordering. Its 640-pixel thumbnails keep full PNGs off the initial page. Selecting a print requests the original. The gallery excludes sources below 1,280 pixels on either axis. The profile viewer can now open 50 originals above the previous 1,280-pixel cap, including 43 at 2,048 or above. If an original fails, the profile viewer labels its smaller preview. The viewer reports loaded dimensions. The inline poster remains capped to conserve bandwidth.
+Search the [gallery](http://localhost:3000/gallery) by number or name in English or Japanese. Narrow it by generation, type and minimum size. Open a print and swipe or use the arrows to step through all matches, including those on other pages. Use the heart to save a favorite or open its profile. **Actual size** switches from swiping between images to panning around one. **Fit** returns to browsing. The light or dark background stays selected as you change prints.
+
+The Next.js gallery uses 640-pixel thumbnails to keep full PNGs off the initial page. Selecting a print requests the original. The gallery excludes sources below 1,280 pixels on either axis. The profile viewer can now open 50 originals above the previous 1,280-pixel cap, including 43 at 2,048 or above. If an original fails, the profile viewer labels its smaller preview. The viewer reports loaded dimensions. The inline poster remains capped to conserve bandwidth.
 
 The [artwork route](src/app/art/%5Bid%5D/route.ts) accepts known National IDs and fetches preview stills from [HybridShivam/Pokemon](https://github.com/HybridShivam/Pokemon) and [PokéAPI sprites](https://github.com/PokeAPI/sprites). Posters are sized for two source pixels per CSS pixel, up to 640 CSS pixels. Smaller sources render at a smaller size. If the upstream sources fail, text and data remain available. Alternate forms use the corresponding 475 × 475 artwork in portraits no larger than 186 CSS pixels. Third-party images are outside this repository.
 
@@ -155,9 +157,39 @@ node media-check.mjs pilot
 node media-check.mjs all
 ```
 
-The report compares the best measured previews with local media. Pilot mode exits nonzero until the six pilot pairs pass. The full media check requires all 1,025 local pairs with matching private approval records. The technical checks read dimensions, formats, frame counts and file hashes. They cannot authenticate a reviewer or approve a license.
+The report compares the best measured previews with local media. Pilot mode exits nonzero until the six pilot pairs pass. The full media check requires all 1,025 local pairs with matching private approval records. For recorded pairs the checks also decode the poster and each GIF frame, require a positive delay and at least two distinct frames, and verify file hashes. They cannot authenticate a reviewer or approve a license.
 
-Keep review files under `private/reviews/NNNN.json`, separate from public assets. Each JSON record contains numeric `speciesId` and `varietyId` matching the National ID, `reviewedBy`, `reviewedOn`, `visualApproved` and two objects named `poster` and `idle`. Both objects need a `source`, a private `permissionReference`, `approvedForWeb` and the lowercase `sha256` for the exact served file. Set the approval booleans only after review. The checker flags stray files or links inside `public/media`.
+Keep review files under `private/reviews/NNNN.json`, separate from public assets. Each JSON record contains numeric `speciesId` and `varietyId` matching the National ID, `reviewedBy`, `reviewedOn`, `visualApproved` and two objects named `poster` and `idle`. Both objects need a `source`, a private `permissionReference`, `approvedForWeb` and the lowercase `sha256` for the exact served file. Use YYYY-MM-DD for the review date. Set the approval booleans only after review. The checker flags stray files or links inside `public/media`.
+
+### Import a reviewed batch
+
+Put only complete pairs under `private/submissions/NNNN/`. Use the same four-digit ID for its review record. For example, the folder for Charizard is `private/submissions/0006/` and the record is `private/reviews/0006.json`. The importer reads local files only.
+
+```sh
+npm run media:import
+npm run media:check
+```
+
+Run one importer at a time before building. Keep the private queue and public directory on the same filesystem. Every pair is checked in private before the command moves any complete directories into `public/media/`. It skips identical approved pairs, preserves the queue and refuses conflicting destinations, links and extra files. Verify that each source is genuinely high resolution and matches the species and variety. A large canvas alone cannot establish quality.
+
+### Private cloud preview
+
+The [Worker adapter](cloud/prepare.mjs) builds a separate preview from the same routes. It replaces local SQLite with a D1 binding and uses the Workers Fetch API for artwork. The default Next.js build still uses Node and Sharp. Local media, account data and private approval records stay out of the cloud copy. Use separate test trainers on each host. The staging URL has its own browser storage and passkeys.
+
+1. Start with a fresh Vinext Worker checkout configured with the App Router, `@/*` mapped to its root, Node compatibility, a `DB` D1 binding and Drizzle migrations under `drizzle/`. This adapter was tested with Vinext 1.0.0-beta.5, Wrangler 4.92.0, Drizzle ORM 0.45.2 and Node 24. Run `npm ci` in the original PokeDesk project first.
+2. Inside the dedicated checkout, install `@simplewebauthn/server@14.2.1` and `@simplewebauthn/browser@14.2.0`. Use an empty app directory. The adapter overwrites matching app, domain, schema and configuration files. Optional private WebP previews in `public/prints/` use unpadded IDs such as `6-small.webp`, `6.webp` and `911-full.webp`. Keep preview artwork out of public source control.
+3. Set `POKEDESK_SYNC_ORIGIN` to the exact HTTPS staging origin before preparation and verification. Leave it unset to disable sign-in. Keep the indexing origin unset on staging.
+
+```sh
+node /path/to/PokeDesk/cloud/prepare.mjs
+npx drizzle-kit generate
+npx tsc --noEmit
+npm run build
+node verify-cloud.mjs
+```
+
+The verifier uses disposable D1 storage and the generated SQL. With the sync origin set it also exercises the compiled Worker pages and passkey options. Apply the reviewed migrations to the private staging database through the host's deployment process. Confirm private access, passkey enrollment and recovery on actual devices before a public rollout. A working preview does not clear the public media checks.
+
 
 ### Node deployment
 

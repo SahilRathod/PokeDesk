@@ -1,7 +1,6 @@
 // Inspect public runtime files and private approval records without exposing the records to Next.js.
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { readFile, readdir } from 'node:fs/promises';
+import { approvedPair, importQueue } from './media-review.mjs';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sizes from './src/domain/media-sizes.json' with { type: 'json' };
 import { previewOptions } from './src/domain/previews.ts';
@@ -9,7 +8,12 @@ import { dex, number, pilot } from './src/domain/dex.ts';
 import { stageMedia, meetsStageSize } from './src/domain/media.ts';
 
 const target = process.argv[2] ?? 'report';
-if (!['report', 'pilot', 'all'].includes(target)) throw Error('Choose report, pilot or all');
+if (target === 'import') {
+  console.log(await importQueue());
+  process.exit(0);
+}
+if (!['report', 'pilot', 'all'].includes(target))
+  throw Error('Choose report, pilot, all or import');
 const selected = target === 'pilot' ? pilot : dex;
 const result = [];
 const extra = [];
@@ -20,11 +24,6 @@ async function list(dir) {
     if (e.code === 'ENOENT') return [];
     throw e;
   }
-}
-async function digest(file) {
-  const h = createHash('sha256');
-  for await (const data of createReadStream(file)) h.update(data);
-  return h.digest('hex');
 }
 for (const item of await list('public/media')) {
   const id = +item.name;
@@ -49,27 +48,7 @@ for (const { id, slug } of selected) {
   const [, , gw, gh] = sizes[id - 1];
   const best = previewOptions(id)[0];
   const local = extra.length ? { custom: false, gif: false } : await stageMedia(dir);
-  let approved = false;
-  if (local.gif) {
-    try {
-      const record = JSON.parse(await readFile(join('private', 'reviews', key + '.json'), 'utf8'));
-      const check = async (part, name) =>
-        part?.approvedForWeb === true &&
-        !!part.source?.trim() &&
-        !!part.permissionReference?.trim() &&
-        part.sha256 === (await digest(join(dir, name)));
-      approved =
-        record.speciesId === id &&
-        record.varietyId === id &&
-        record.visualApproved === true &&
-        !!record.reviewedBy?.trim() &&
-        !!record.reviewedOn?.trim() &&
-        (await check(record.poster, 'poster.png')) &&
-        (await check(record.idle, 'idle.gif'));
-    } catch {
-      /* A missing or incomplete record cannot pass. */
-    }
-  }
+  const approved = local.gif && (await approvedPair(dir, id).catch(() => false));
   result.push({
     id,
     slug,
