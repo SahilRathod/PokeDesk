@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { number, total, types as typeList, type Species } from '@/domain/dex';
+import { number, total, statNames, types as typeList, type Species } from '@/domain/dex';
 import { Art } from './art';
 import { TypeIcon } from './icons';
 import { Save } from './desk';
@@ -16,7 +16,7 @@ export function Badges({ types }: { types: string[] }) {
     </span>
   );
 }
-export function Entries({ items }: { items: Species[] }) {
+export function Entries({ items, stat = -1 }: { items: Species[]; stat?: number }) {
   return (
     <ul className="entries">
       {items.map((s) => (
@@ -28,7 +28,7 @@ export function Entries({ items }: { items: Species[] }) {
             </div>
             <strong>{s.name}</strong>
             <Badges types={s.types} />
-            <small>{total(s)} BST</small>
+            <small>{stat >= 0 ? statNames[stat] + ' · ' + s.stats[stat] : total(s) + ' BST'}</small>
           </Link>
           <Save s={s} />
         </li>

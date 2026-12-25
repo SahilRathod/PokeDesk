@@ -128,6 +128,9 @@ function Evolution({ s }: { s: Species }) {
     <section className="block" id="evolutions">
       <div className="row">
         <h2>Evolution chain</h2>
+        <a className="textlink" href={'/explore?species=' + s.slug}>
+          Evolution explorer
+        </a>
         <span className="label">
           {stages.length} {stages.length === 1 ? 'stage' : 'stages'}
         </span>

@@ -7,6 +7,7 @@ const motionKey = 'pokedesk.motion.v1';
 
 export function Effects({ type }: { type: string }) {
   const button = useRef<HTMLButtonElement>(null);
+  const [ready, setReady] = useState(false);
   const [motion, setMotion] = useState(false);
   const [visible, setVisible] = useState(false);
   const [foreground, setForeground] = useState(false);
@@ -25,6 +26,7 @@ export function Effects({ type }: { type: string }) {
     const changes = () => setForeground(!document.hidden);
     check();
     changes();
+    setReady(true);
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(stage);
     document.addEventListener('visibilitychange', changes);
@@ -100,6 +102,7 @@ export function Effects({ type }: { type: string }) {
       )}
       <button
         ref={button}
+        disabled={!ready}
         className="toggleMotion"
         title={label}
         aria-label={label}

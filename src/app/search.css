@@ -1,0 +1,116 @@
+.extraFilters {
+  margin: -1.7rem 0 2.3rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.8rem;
+}
+.extraFilters summary {
+  font-size: 0.95rem;
+  padding: 0.65rem 0;
+  font-weight: 800;
+  width: fit-content;
+}
+.extraFilters > div:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0.8rem 0;
+}
+.extraFilters :is(label, legend) {
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+.extraFilters :is(input, select) {
+  display: block;
+  margin-top: 0.4rem;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 550;
+  border-radius: 5px;
+  padding-inline: 0.8rem;
+}
+.extraFilters fieldset {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  gap: 0.45rem;
+  border: 0;
+  padding: 0;
+}
+.extraFilters legend {
+  padding: 0;
+}
+.extraFilters .row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+.extraFilters .hint {
+  margin: 0.3rem 0;
+}
+.extraFilters select,
+.filters select {
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 19px) 53%,
+    calc(100% - 14px) 53%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+}
+@media (max-width: 1050px) {
+  .extraFilters > div:first-of-type {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .extraFilters {
+    margin-top: -0.8rem;
+  }
+  .extraFilters > div:first-of-type {
+    gap: 0.75rem;
+  }
+  .extraFilters :is(label, legend) {
+    font-size: 0.87rem;
+  }
+  .extraFilters :is(input, select) {
+    padding-left: 0.45rem;
+  }
+  .extraFilters input {
+    padding-right: 0;
+  }
+  .extraFilters label {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .extraFilters fieldset {
+    align-self: end;
+  }
+}
+@media (max-width: 380px) {
+  .extraFilters > div:first-of-type {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .filters:has(+ .extraFilters) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  }
+  .filters:has(+ .extraFilters) :is(input, button) {
+    grid-column: 1/-1;
+  }
+  .filters:has(+ .extraFilters) select {
+    width: 100%;
+    font-size: 0.92rem;
+    padding-left: 0.75rem;
+  }
+}
+@media (max-width: 364px) {
+  .filters:has(+ .extraFilters) select {
+    grid-column: 1/-1;
+  }
+}
