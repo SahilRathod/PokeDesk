@@ -9,6 +9,7 @@ import { Icon, type IconName } from './icons';
 
 import { blank, decode, encode, progressKey, type Progress } from '@/domain/progress';
 import { useFileSync } from './file-sync';
+import { startNavigationLoader } from './loader';
 
 type Lists = { caught: number[]; favorites: number[]; team: number[]; recent: number[] };
 export type Selection = { title: string; omit?: number[]; onPick?: (s: Species) => void };
@@ -302,10 +303,11 @@ export function Header() {
           onClick={() => {
             setOpen(false);
             const current = speciesId(path.split('/')[2] ?? '6') || 6;
-            router.push(
+            const target =
               '/pokemon/' +
-                slugs[(current + Math.floor(Math.random() * (slugs.length - 1))) % slugs.length],
-            );
+              slugs[(current + Math.floor(Math.random() * (slugs.length - 1))) % slugs.length];
+            if (window.location.pathname !== target) startNavigationLoader();
+            router.push(target);
           }}
         >
           <Icon name="shuffle" size={21} />

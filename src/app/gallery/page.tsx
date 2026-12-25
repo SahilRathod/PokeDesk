@@ -3,6 +3,7 @@ import { search, types, numerals } from '@/domain/dex';
 import { galleryIndex } from '@/domain/previews';
 import { pageInfo } from '../seo';
 import { Wall } from './print';
+import { Select } from '../select';
 import './gallery.css';
 
 export const metadata = pageInfo(
@@ -49,32 +50,43 @@ export default async function Gallery({
           placeholder="Name or number"
           defaultValue={q}
         />
-        <select name="gen" defaultValue={gen} aria-label="Generation">
-          <option value="">All generations</option>
-          {numerals.map((g, i) => (
-            <option key={g} value={i + 1}>
-              Gen {g}
-            </option>
-          ))}
-        </select>
-        <select aria-label="Type" name="type" defaultValue={type}>
-          <option value="">All types</option>
-          {[...types].sort().map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-        <select aria-label="Minimum resolution" name="size" defaultValue={size}>
-          {[1280, 1600, 2048, 3000].map((n) => (
-            <option key={n} value={n}>
-              {n.toLocaleString('en-US')} px and up
-            </option>
-          ))}
-        </select>
-        <select aria-label="Sort artwork" name="sort" defaultValue={sort}>
-          <option value="featured">Featured first</option>
-          <option value="largest">Largest first</option>
-          <option value="national">National number</option>
-        </select>
+        <Select
+          name="gen"
+          defaultValue={gen}
+          ariaLabel="Generation"
+          options={[
+            { value: '', label: 'All generations' },
+            ...numerals.map((g, i) => ({ value: String(i + 1), label: 'Gen ' + g })),
+          ]}
+        />
+        <Select
+          ariaLabel="Type"
+          name="type"
+          defaultValue={type}
+          options={[
+            { value: '', label: 'All types' },
+            ...[...types].sort().map((t) => ({ value: t, label: t, type: t })),
+          ]}
+        />
+        <Select
+          ariaLabel="Minimum resolution"
+          name="size"
+          defaultValue={String(size)}
+          options={[1280, 1600, 2048, 3000].map((n) => ({
+            value: String(n),
+            label: n.toLocaleString('en-US') + ' px and up',
+          }))}
+        />
+        <Select
+          ariaLabel="Sort artwork"
+          name="sort"
+          defaultValue={sort}
+          options={[
+            { value: 'featured', label: 'Featured first' },
+            { value: 'largest', label: 'Largest first' },
+            { value: 'national', label: 'National number' },
+          ]}
+        />
         <button className="button">Apply</button>
       </form>
       <div className="row galleryCount">

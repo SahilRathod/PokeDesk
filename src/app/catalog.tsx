@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Select } from './select';
 import {
   dex,
   number,
@@ -140,21 +141,30 @@ export function Directory({ kind, args }: { kind: string; args: Params }) {
           defaultValue={q}
           placeholder={'Search ' + kind}
         />
-        <select key={filter} name="filter" aria-label="Filter records" defaultValue={filter}>
-          <option value="">
-            All{' '}
-            {kind === 'forms'
-              ? 'forms'
-              : kind === 'moves'
-                ? 'types'
-                : kind === 'items'
-                  ? 'categories'
-                  : 'generations'}
-          </option>
-          {tags.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
+        <Select
+          name="filter"
+          ariaLabel="Filter records"
+          defaultValue={filter}
+          options={[
+            {
+              value: '',
+              label:
+                'All ' +
+                (kind === 'forms'
+                  ? 'forms'
+                  : kind === 'moves'
+                    ? 'types'
+                    : kind === 'items'
+                      ? 'categories'
+                      : 'generations'),
+            },
+            ...tags.map((t) => ({
+              value: t,
+              label: t,
+              type: kind === 'moves' ? t : undefined,
+            })),
+          ]}
+        />
         <button className="button">
           <Icon name="search" /> Search
         </button>
@@ -539,14 +549,15 @@ export function RecordDetail({ kind, slug, args }: { kind: string; slug: string;
         <div className="recordSection">
           <h2>Recorded holders</h2>
           <form action={path} className="filters" key={version?.slug ?? ''}>
-            <select aria-label="Held item game" name="game" defaultValue={version?.slug ?? ''}>
-              <option value="">All recorded games</option>
-              {holderGames.map((g) => (
-                <option key={g.id} value={g.slug}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              ariaLabel="Held item game"
+              name="game"
+              defaultValue={version?.slug ?? ''}
+              options={[
+                { value: '', label: 'All recorded games' },
+                ...holderGames.map((g) => ({ value: g.slug, label: g.name })),
+              ]}
+            />
             <button className="button">Filter holders</button>
           </form>
           <p className="hint">

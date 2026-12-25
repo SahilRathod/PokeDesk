@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { DeskProvider, Header } from './desk';
+import { ApiLoader } from './loader';
 import './style.css';
 import './guide.css';
 import './studio.css';
 import './profiles.css';
 import './planning.css';
 import './edition.css';
+import './select.css';
+import './loader.css';
 import { origin } from './seo';
 
 const setTheme =
@@ -28,6 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <a className="skip" href="#main">
             Skip to content
           </a>
+          <ApiLoader />
           <Header />
           <main id="main">{children}</main>
           <footer>

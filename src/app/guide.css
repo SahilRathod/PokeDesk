@@ -246,7 +246,7 @@
   display: flex;
   align-items: center;
 }
-.typeSelect svg {
+.typeSelect > div > svg {
   position: absolute;
   left: 16px;
   color: var(--type);
@@ -754,7 +754,7 @@
     font-size: 0.83rem;
     min-height: 40px;
   }
-  .typeSelect svg {
+  .typeSelect > div > svg {
     display: none;
   }
   .typeSelect > span {
@@ -776,7 +776,7 @@
   .moveHead + .filters select {
     flex: 1 1 100%;
   }
-  .moveHead + .filters button {
+  .moveHead + .filters .button {
     flex: 1 1 100%;
   }
   .guide .filters select {

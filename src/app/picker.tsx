@@ -6,6 +6,7 @@ import { dex, search, number, validIds, type Species } from '@/domain/dex';
 import { Icon } from './icons';
 import { Art } from './art';
 import { useDesk, type Selection } from './desk';
+import { startNavigationLoader } from './loader';
 export default function Picker({ options, close }: { options: Selection; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
@@ -27,7 +28,10 @@ export default function Picker({ options, close }: { options: Selection; close: 
   function choose(s: Species) {
     close();
     if (options.onPick) options.onPick(s);
-    else router.push('/pokemon/' + s.slug);
+    else {
+      if (window.location.pathname !== '/pokemon/' + s.slug) startNavigationLoader();
+      router.push('/pokemon/' + s.slug);
+    }
   }
   useEffect(() => {
     const el = ref.current!;

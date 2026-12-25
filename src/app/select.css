@@ -1,0 +1,543 @@
+/* Native customizable dropdowns styled to match PokeDesk's light and dark themes.
+   Always open natively (zero JS dependency); full custom picker menu renders in
+   supporting browsers via `appearance: base-select` with a themed fallback elsewhere. */
+:root {
+  --select-bg: #fffaf09e;
+  --select-hover-bg: #fffdf8;
+  --select-border: var(--scroll-thumb);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23291a17' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-menu-bg: #fff7e8;
+  --select-menu-ink: #291a17;
+  --select-menu-muted: #725e53;
+  --select-menu-line: #d9bfaa;
+  --select-menu-hover: #ffe3c7;
+  --select-menu-accent: #dd2717;
+  --select-menu-shadow: #291a17;
+  --select-type-chevron: var(--select-chevron);
+}
+:root[data-theme='dark'] {
+  --select-bg: #2f282d;
+  --select-hover-bg: #3a3136;
+  --select-border: var(--scroll-thumb);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23fff2da' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-menu-bg: #272227;
+  --select-menu-ink: #fff2da;
+  --select-menu-muted: #d0baad;
+  --select-menu-line: #594a47;
+  --select-menu-hover: #3c3237;
+  --select-menu-accent: #ff886d;
+  --select-menu-shadow: #0d0a0e;
+  --select-type-chevron: var(--select-chevron);
+}
+
+.pdSelect {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+.pdSelectLead {
+  position: absolute;
+  left: 0.95rem;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 1;
+  color: var(--ink);
+}
+.typeSelect[data-type] .pdSelectLead {
+  color: color-mix(in srgb, var(--type) 84%, var(--ink));
+}
+:root[data-theme='dark'] .typeSelect[data-type] .pdSelectLead {
+  color: color-mix(in srgb, var(--type) 42%, #fff6eb);
+}
+
+.pdSelectTrigger {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 2.35rem 0 1.15rem;
+  border: 1px solid var(--select-border);
+  border-radius: 32px;
+  background-color: var(--select-bg);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 14px 14px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 640;
+  line-height: 1.25;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    background-color 0.16s,
+    border-color 0.16s,
+    color 0.16s,
+    box-shadow 0.16s;
+}
+.pdSelect--hasLead .pdSelectTrigger {
+  padding-left: 2.75rem;
+}
+.pdSelectTrigger:hover:not(:disabled) {
+  border-color: var(--ink);
+  background-color: var(--select-hover-bg);
+}
+:root[data-theme='dark'] .pdSelectTrigger {
+  background-color: var(--select-bg);
+}
+:root[data-theme='dark'] .pdSelectTrigger:hover:not(:disabled) {
+  background-color: var(--select-hover-bg);
+}
+.pdSelectTrigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.pdSelectTrigger:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+
+/* Native popup fallback colors for browsers without `appearance: base-select` */
+.pdSelectTrigger option,
+.pdSelectTrigger optgroup {
+  background-color: var(--select-menu-bg);
+  color: var(--select-menu-ink);
+}
+.pdSelectTrigger optgroup {
+  font-weight: 800;
+}
+
+/* Field-sheet variant inside Advanced Filters */
+.pdSelect--field {
+  display: flex;
+  width: 100%;
+  margin-top: 0.4rem;
+}
+.pdSelect--field .pdSelectTrigger {
+  border-radius: 6px;
+  padding: 0 2.15rem 0 0.85rem;
+  background-position: right 0.75rem center;
+  font-size: 0.98rem;
+  font-weight: 580;
+}
+
+/* Type-studio variant inside the contrasting battleBoard bar */
+.pdSelect--type {
+  display: flex;
+  width: 100%;
+}
+.pdSelect--type .pdSelectTrigger {
+  background-color: var(--paper);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--paper) 70%, var(--ink));
+  min-height: 46px;
+  padding: 0 2.2rem 0 1rem;
+  background-position: right 0.85rem center;
+  font-weight: 800;
+}
+.pdSelect--type.pdSelect--hasLead .pdSelectTrigger {
+  padding-left: 2.7rem;
+}
+.pdSelect--type .pdSelectTrigger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--paper) 94%, var(--type, var(--red)));
+  border-color: var(--paper);
+}
+:root[data-theme='dark'] .pdSelect--type .pdSelectTrigger {
+  background-color: var(--paper);
+}
+:root[data-theme='dark'] .pdSelect--type .pdSelectTrigger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--paper) 94%, var(--type, var(--red)));
+}
+.pdSelect--type .pdSelectTrigger:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+/* Progressive enhancement: fully themed native popup menu in supporting browsers */
+@supports (appearance: base-select) {
+  .pdSelectTrigger,
+  .pdSelectTrigger::picker(select) {
+    appearance: base-select;
+  }
+  .pdSelectTrigger {
+    justify-content: space-between;
+    padding-right: 0.95rem;
+    background-image: none;
+  }
+  .pdSelect--field .pdSelectTrigger {
+    padding-right: 0.75rem;
+  }
+  .pdSelect--type .pdSelectTrigger {
+    padding-right: 0.85rem;
+  }
+  .pdSelectTrigger:open {
+    border-color: var(--ink);
+    background-color: var(--select-hover-bg);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .pdSelect--type .pdSelectTrigger:open {
+    background-color: var(--paper);
+    border-color: var(--paper);
+    box-shadow: 0 0 0 2px var(--type, var(--red));
+  }
+  .pdSelectTrigger::picker-icon {
+    content: '';
+    width: 14px;
+    height: 14px;
+    flex: none;
+    background-color: currentColor;
+    opacity: 0.78;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition:
+      transform 0.18s cubic-bezier(0.22, 0.78, 0.24, 1),
+      opacity 0.16s;
+  }
+  .pdSelectTrigger:hover:not(:disabled)::picker-icon,
+  .pdSelectTrigger:open::picker-icon {
+    opacity: 1;
+  }
+  .pdSelectTrigger:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  .pdSelectTrigger::picker(select) {
+    min-width: max(anchor-size(width), 200px);
+    max-width: min(360px, calc(100vw - 20px));
+    max-height: min(340px, 55dvh);
+    margin-block: 7px;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--select-menu-bg);
+    color: var(--select-menu-ink);
+    border: 1.5px solid var(--select-menu-ink);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 var(--select-menu-shadow);
+    font-family: Archivo, system-ui, sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+  .pdSelect--field .pdSelectTrigger::picker(select) {
+    border-radius: 8px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pdSelectTrigger::picker(select) {
+      opacity: 0;
+      transform: translateY(-4px);
+      transition:
+        opacity 0.14s cubic-bezier(0.22, 0.78, 0.24, 1),
+        transform 0.14s cubic-bezier(0.22, 0.78, 0.24, 1),
+        overlay 0.14s allow-discrete,
+        display 0.14s allow-discrete;
+    }
+    .pdSelectTrigger:open::picker(select) {
+      opacity: 1;
+      transform: none;
+    }
+    @starting-style {
+      .pdSelectTrigger:open::picker(select) {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
+  }
+
+  .pdSelectTrigger optgroup {
+    margin-top: 5px;
+    padding: 0.45rem 0 0;
+    border-top: 1px solid var(--select-menu-line);
+    background: transparent;
+    color: var(--select-menu-muted);
+    font-size: 0.67rem;
+    font-weight: 850;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  .pdSelectTrigger option {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 41px;
+    padding: 0.45rem 0.7rem;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--select-menu-ink);
+    font-size: 0.94rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .pdSelect--field .pdSelectTrigger option {
+    border-radius: 5px;
+  }
+  .pdSelectTrigger option[data-type]::before {
+    content: '';
+    width: 15px;
+    height: 15px;
+    flex: none;
+    background-color: color-mix(in srgb, var(--type) 84%, var(--select-menu-ink));
+    mask: var(--type-icon) center / contain no-repeat;
+    -webkit-mask: var(--type-icon) center / contain no-repeat;
+  }
+  :root[data-theme='dark'] .pdSelectTrigger option[data-type]::before {
+    background-color: color-mix(in srgb, var(--type) 42%, #fff6eb);
+  }
+  .pdSelectTrigger option[data-type='Normal'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 1A11 11 0 1 1 12 23 11 11 0 1 1 12 1M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Fighting'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M2 10V7a2 2 0 0 1 4 0v4h1V4a2 2 0 0 1 4 0v7h1V3a2 2 0 0 1 4 0v8h1V5a2 2 0 0 1 4 0v7H9v2h13v2l-5 6H7l-5-7Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Flying'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M1 16C2 8 6 4 14 4h9c-1.5 4-4.6 6-9 6H9l11 1c-1.4 3-4.5 4.2-8 4.2H8l8 1.4C13 21 4 22 1 16Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Poison'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M2 11a10 10 0 0 1 20 0c0 4-2 6-5 7v4h-3v-3h-1v3h-2v-3h-1v3H7v-4c-3-1-5-3-5-7Zm4-1a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m7 0a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Ground'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M1 20 9 4h5l-8 16Zm7 0 8-16 7 16Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Rock'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M1 15 6 5l11-3-5 12-8 6zm5 6 8-6 7 2-5 5zm9-8 4-10 4 12Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Bug'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M7 1l3 3h4l3-3 1.5 1.5L16 5l2 3H6l2-3-2.5-2.5zM5 8l6 4v11C3 21 1 14 5 8zm14 0c4 6 2 13-6 15V12z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Ghost'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M22 12c0 3-1 5-3 6l4 3c-8 3-22 2-22-9a10.5 10.5 0 1 1 21 0ZM6 10a2 3 0 1 0 4 0 2 3 0 1 0-4 0m7 0a2 3 0 1 0 4 0 2 3 0 1 0-4 0'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Steel'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M6 2h12l6 10-6 10H6L0 12Zm1 10a5 5 0 1 0 10 0 5 5 0 1 0-10 0'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Fire'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M11 1c1 6-6 7-4 13-2-1-2.5-3-2.3-5C-1 18 6.7 23 11 23c-5-4-1-8 2-11-1 4 5 5 1 11 7-1 10-9 4-16 .5 3-.4 4-1 5C17 6 14 3 11 1Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Water'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 1c-2 4-9 10-9 14a9 8.4 0 1 0 18 0c0-4-7-10-9-14Zm-6 14c1 2 2 4 6 5-4 1-7-1-6-5Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Grass'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M20 1C15 5-1 3 3 17l-2 5 5-3C18 25 24 14 20 1ZM5 18C6 12 11 11 17 7c-4 5-8 6-12 11Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Electric'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M13 0 3 14h8L8 24l13-15h-8l4-9Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Psychic'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M15 16c-5 3-10-3-6-7 3-3 7-1 7 2-1-2-4-2-5 0-1 4 6 5 7 0C19 4 8 2 5 9c-4 8 4 14 13 11C6 28-4 14 3 6 11-4 27 4 21 15c-2 4-7 5-11 3l5-2Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Ice'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M11 1h2v4l3-2 1 2-4 3v2l3-1 1-5 2 1-1 3 4-2 1 2-4 2 3 2-1 2-5-3-2 1 2 1 5-3 1 2-3 2 4 2-1 2-4-2 1 3-2 1-1-5-3-1v2l4 3-1 2-3-2v4h-2v-4l-3 2-1-2 4-3v-2l-3 1-1 5-2-1 1-3-4 2-1-2 4-2-3-2 1-2 5 3 2-1-2-1-5 3-1-2 3-2-4-2 1-2 4 2-1-3 2-1 1 5 3 1V8L7 5l1-2 3 2Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Dragon'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M1 16 9 7 7 3l7 2 7-4-3 6 5 3-9 7-5-1 5 3 6-1-8 5-9-5zM11 10l3 2 3-3Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Dark'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 1a11 11 0 1 0 0 22 11 11 0 1 0 0-22Zm-1 2c-8 2-8 16 0 18 10-6 10-12 0-18Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option[data-type='Fairy'] {
+    --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 0l3 7 7-2-4 7 4 7-7-2-3 7-3-7-7 2 4-7-4-7 7 2Zm0 7-3 5 3 5 3-5Z'/%3E%3C/svg%3E");
+  }
+  .pdSelectTrigger option:hover,
+  .pdSelectTrigger option:focus-visible {
+    background: var(--select-menu-hover);
+    outline: none;
+  }
+  .pdSelectTrigger option:checked {
+    font-weight: 820;
+    background: color-mix(in srgb, var(--type, var(--select-menu-accent)) 13%, var(--select-menu-bg));
+  }
+  .pdSelectTrigger option:checked:hover,
+  .pdSelectTrigger option:checked:focus-visible {
+    background: color-mix(in srgb, var(--type, var(--select-menu-accent)) 20%, var(--select-menu-hover));
+  }
+  :root[data-theme='dark'] .pdSelectTrigger option:checked {
+    background: color-mix(in srgb, var(--type, var(--select-menu-accent)) 24%, var(--select-menu-bg));
+  }
+  :root[data-theme='dark'] .pdSelectTrigger option:checked:hover,
+  :root[data-theme='dark'] .pdSelectTrigger option:checked:focus-visible {
+    background: color-mix(in srgb, var(--type, var(--select-menu-accent)) 32%, var(--select-menu-hover));
+  }
+  .pdSelectTrigger option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--select-menu-accent);
+    font-weight: 900;
+  }
+  .pdSelectTrigger option[data-type]::checkmark {
+    color: color-mix(in srgb, var(--type) 84%, var(--select-menu-ink));
+  }
+  :root[data-theme='dark'] .pdSelectTrigger option[data-type]::checkmark {
+    color: color-mix(in srgb, var(--type) 42%, #fff6eb);
+  }
+  .pdSelectTrigger option:disabled {
+    opacity: 0.48;
+    cursor: default;
+  }
+}
+
+/* Container layout integration across PokeDesk pages */
+.filters .pdSelect {
+  min-width: 156px;
+}
+.guide .filters .pdSelect,
+.moveHead + .filters .pdSelect {
+  max-width: 100%;
+}
+.galleryFilters .pdSelect {
+  width: 100%;
+  min-width: 0;
+}
+.galleryPage .galleryFilters .pdSelectTrigger {
+  font-size: 1rem;
+  padding-left: 1rem;
+}
+.compareControls .pdSelect,
+.teamIdeas .pdSelect {
+  min-width: 175px;
+  max-width: 100%;
+}
+.compareControls .pdSelectTrigger,
+.teamIdeas .pdSelectTrigger {
+  min-height: 44px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.discoverFilters .pdSelect {
+  flex: 1 1 148px;
+  min-width: 0;
+  max-width: 100%;
+}
+.discoverFilters .pdSelectTrigger {
+  min-height: 48px;
+  padding-left: 1rem;
+}
+.planGrid .pdSelect {
+  display: flex;
+  width: 100%;
+  margin-top: 0.8rem;
+}
+.planGrid .pdSelectTrigger {
+  min-height: 46px;
+  font-size: 0.94rem;
+}
+
+@media (pointer: coarse) {
+  @supports (appearance: base-select) {
+    .pdSelectTrigger option {
+      min-height: 44px;
+    }
+  }
+}
+
+@media (max-width: 920px) {
+  .filters .pdSelect {
+    min-width: 132px;
+    flex: 1;
+  }
+}
+
+@media (max-width: 730px) {
+  .compareControls .pdSelect,
+  .teamIdeas .pdSelect,
+  .matchingMoves .pdSelect,
+  .moveHead + .filters .pdSelect,
+  .guide .filters .pdSelect,
+  .guide .encounterSearch .pdSelect,
+  .moveHead + .moveSearch .pdSelect {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .discoverFilters .pdSelect {
+    min-height: 45px;
+    width: 100%;
+  }
+  .discoverFilters .pdSelectTrigger {
+    min-height: 45px;
+    font-size: 0.9rem;
+    padding-left: 0.85rem;
+  }
+  .discoverFilters .pdSelect:has(select[name='gen']),
+  .discoverFilters .pdSelect:has(select[name='metric']) {
+    grid-column: 1 / -1;
+  }
+  .discoverFilters:has(input[name='like']) .pdSelect:has(select[name='gen']) {
+    grid-column: auto;
+  }
+  .filters .pdSelectTrigger {
+    padding-left: 0.85rem;
+    font-size: 0.91rem;
+  }
+  .filters .pdSelect:last-of-type {
+    flex: 1.2;
+  }
+  .pdSelect--type .pdSelectTrigger {
+    min-height: 42px;
+    padding-left: 0.72rem;
+    font-size: 0.85rem;
+  }
+  .pdSelect--type.pdSelect--hasLead .pdSelectTrigger {
+    padding-left: 2.15rem;
+  }
+  .pdSelect--type .pdSelectLead {
+    left: 0.65rem;
+  }
+  .pdSelect--type .pdSelectLead svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 620px) {
+  .galleryPage .galleryFilters .pdSelectTrigger {
+    padding-left: 0.8rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .filters:has(+ .extraFilters) .pdSelect {
+    width: 100%;
+    min-width: 0;
+  }
+  .filters:has(+ .extraFilters) .pdSelectTrigger {
+    font-size: 0.9rem;
+    padding-left: 0.78rem;
+  }
+  .extraFilters .pdSelectTrigger {
+    padding-left: 0.68rem;
+    font-size: 0.91rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .galleryPage .galleryFilters .pdSelect {
+    grid-column: 1 / -1;
+  }
+  .pdSelectLead {
+    display: none;
+  }
+  .pdSelect--type.pdSelect--hasLead .pdSelectTrigger {
+    padding-left: 0.6rem;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 364px) {
+  .filters:has(+ .extraFilters) .pdSelect {
+    grid-column: 1 / -1;
+  }
+}

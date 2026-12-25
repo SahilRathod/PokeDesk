@@ -10,6 +10,7 @@ import { Backup } from './backup';
 import { Save, useDesk } from './desk';
 import { Entries, Badges } from './entries';
 import { Icon } from './icons';
+import { Select } from './select';
 
 export function RecentlyViewed() {
   const { recent } = useDesk();
@@ -194,18 +195,18 @@ function TeamIdeas({ team }: { team: number[] }) {
       <div className="row">
         <h2>Team partners</h2>
         {team.length > 1 && (
-          <select
-            aria-label="Plan a team change"
-            value={replace}
-            onChange={(e) => setSwap(+e.target.value)}
-          >
-            {team.length < 6 && <option value={0}>Fill an open slot</option>}
-            {team.map((id) => (
-              <option value={id} key={id}>
-                Replace {dex[id - 1].name}
-              </option>
-            ))}
-          </select>
+          <Select
+            ariaLabel="Plan a team change"
+            value={String(replace)}
+            onChange={(next) => setSwap(+next)}
+            options={[
+              ...(team.length < 6 ? [{ value: '0', label: 'Fill an open slot' }] : []),
+              ...team.map((id) => ({
+                value: String(id),
+                label: 'Replace ' + dex[id - 1].name,
+              })),
+            ]}
+          />
         )}
       </div>
       {replace > 0 && (

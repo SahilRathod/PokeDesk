@@ -110,6 +110,7 @@
 .viewer.night {
   --panel: #201e26;
   --pen: #fff5e2;
+  --scroll-thumb: #6e5c57;
 }
 .viewer[open] {
   display: grid;

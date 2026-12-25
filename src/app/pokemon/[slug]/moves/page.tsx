@@ -15,6 +15,7 @@ import { Art } from '../../../art';
 import { Icon } from '../../../icons';
 import { pageInfo } from '../../../seo';
 import { Save } from '../../../desk';
+import { Select } from '../../../select';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -80,22 +81,22 @@ export default async function Moves({ params, searchParams }: Props) {
       </div>
       <form key={game + q + suffix} className="filters moveSearch" action={path + '/moves'}>
         {variants.length > 0 && (
-          <select name="form" aria-label="Form" defaultValue={variant?.slug ?? ''}>
-            <option value="">{s.name}</option>
-            {variants.map((f) => (
-              <option key={f.id} value={f.slug}>
-                {f.name}
-              </option>
-            ))}
-          </select>
+          <Select
+            name="form"
+            ariaLabel="Form"
+            defaultValue={variant?.slug ?? ''}
+            options={[
+              { value: '', label: s.name },
+              ...variants.map((f) => ({ value: f.slug, label: f.name })),
+            ]}
+          />
         )}
-        <select aria-label="Game" name="game" defaultValue={game}>
-          {versions.map((v) => (
-            <option key={v.id} value={v.slug}>
-              Pokémon {v.name}
-            </option>
-          ))}
-        </select>
+        <Select
+          ariaLabel="Game"
+          name="game"
+          defaultValue={game}
+          options={versions.map((v) => ({ value: v.slug, label: 'Pokémon ' + v.name }))}
+        />
         <input
           type="search"
           aria-label="Search moves"

@@ -88,7 +88,20 @@ export function Appearance({ id, name }: { id: number; name: string }) {
         </div>
         {split && (
           <div className="wipe">
-            <span style={{ left: percent + '%' }} />
+            <span style={{ left: percent + '%' }} aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" />
+              </svg>
+            </span>
             <input
               type="range"
               value={percent}

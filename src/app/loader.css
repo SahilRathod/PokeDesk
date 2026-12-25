@@ -1,0 +1,163 @@
+/* Fullscreen glassmorphism Pokéball API loader with center split exit */
+:root {
+  --loader-glass: color-mix(in srgb, #fff5e2 56%, transparent);
+  --loader-glow: color-mix(in srgb, #dd2717 16%, transparent);
+  --loader-seam: color-mix(in srgb, #291a17 24%, transparent);
+  --loader-shadow: 0 12px 34px #291a1738;
+}
+:root[data-theme='dark'] {
+  --loader-glass: color-mix(in srgb, #1c181e 62%, transparent);
+  --loader-glow: color-mix(in srgb, #ff886d 18%, transparent);
+  --loader-seam: color-mix(in srgb, #fff2da 22%, transparent);
+  --loader-shadow: 0 14px 40px #09060b88;
+}
+
+.pdLoader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.pdLoader--splitting {
+  pointer-events: none;
+}
+
+.pdLoaderSr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pdLoaderHalf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: var(--loader-glass);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  will-change: transform;
+}
+.pdLoaderHalf--top {
+  top: 0;
+  box-shadow: inset 0 -1px 0 var(--loader-seam);
+  background-image: radial-gradient(
+    ellipse 52% 90% at 50% 100%,
+    var(--loader-glow),
+    transparent 72%
+  );
+}
+.pdLoaderHalf--bottom {
+  bottom: 0;
+  box-shadow: inset 0 1px 0 var(--loader-seam);
+  background-image: radial-gradient(
+    ellipse 52% 90% at 50% 0%,
+    var(--loader-glow),
+    transparent 72%
+  );
+}
+
+.pdLoaderBall {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 112px;
+  translate: -50% -50%;
+  z-index: 2;
+  filter: drop-shadow(var(--loader-shadow));
+  transform-origin: center;
+  will-change: transform;
+}
+
+.pdLoaderBall--loading {
+  animation: pdBallSpin 0.85s linear infinite;
+}
+.pdLoaderBall--stopping {
+  animation: pdBallSettle 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pdLoaderBallHalf {
+  position: absolute;
+  left: 50%;
+  width: 112px;
+  height: 112px;
+  margin-left: -56px;
+  pointer-events: none;
+  filter: drop-shadow(var(--loader-shadow));
+}
+.pdLoaderBallHalf--top {
+  bottom: -56px;
+}
+.pdLoaderBallHalf--bottom {
+  top: -56px;
+}
+
+.pdLoader--splitting .pdLoaderHalf--top {
+  animation: pdSplitTop 0.56s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+}
+.pdLoader--splitting .pdLoaderHalf--bottom {
+  animation: pdSplitBottom 0.56s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+}
+
+.pdBallSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes pdBallSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pdBallSettle {
+  from {
+    transform: rotate(var(--ball-from, 0deg));
+  }
+  to {
+    transform: rotate(var(--ball-to, 0deg));
+  }
+}
+
+@keyframes pdSplitTop {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-104%);
+  }
+}
+
+@keyframes pdSplitBottom {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(104%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdLoaderBall--loading,
+  .pdLoaderBall--stopping {
+    animation: none;
+  }
+  .pdLoader--splitting .pdLoaderHalf--top,
+  .pdLoader--splitting .pdLoaderHalf--bottom {
+    animation: pdLoaderFade 0.18s ease-out forwards;
+  }
+  @keyframes pdLoaderFade {
+    to {
+      opacity: 0;
+    }
+  }
+}

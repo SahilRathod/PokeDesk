@@ -21,6 +21,8 @@
   --red: #dd2717;
   --line: #d9bfaa;
   --muted: #725e53;
+  --scroll-thumb: #b89880;
+  --scroll-track: transparent;
   --rail: clamp(44px, 5.4vw, 125px);
   --nav: clamp(74px, 5.6vw, 98px);
   --pad: clamp(25px, 4vw, 67px);
@@ -36,6 +38,30 @@
 }
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scroll-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
 }
 body,
 ul,
@@ -853,7 +879,7 @@ input::placeholder {
 .filters select {
   min-width: 156px;
 }
-.filters button {
+.filters .button {
   min-height: 50px;
   min-width: 130px;
 }
@@ -1704,7 +1730,7 @@ body:has(dialog[open]) {
     gap: 1.25rem;
   }
   .actions .button,
-  .filters button,
+  .filters .button,
   .moveHead .button {
     flex: 1 1 auto;
     padding: 0.75rem 0.8rem;
@@ -1718,8 +1744,8 @@ body:has(dialog[open]) {
     order: -1;
   }
   .filters select {
-    padding-left: 0.67rem;
-    padding-right: 0;
+    padding-left: 0.78rem;
+    padding-right: 1.8rem;
     min-width: 0;
     font-size: 0.9rem;
   }
@@ -1729,7 +1755,7 @@ body:has(dialog[open]) {
   .moveHead + .filters select {
     flex: 1 0 168px;
   }
-  .moveHead + .filters button {
+  .moveHead + .filters .button {
     min-width: 116px;
     flex: 1 0 116px;
   }

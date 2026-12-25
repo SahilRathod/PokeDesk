@@ -6,6 +6,7 @@ import { Art } from '../art';
 import { Badges } from '../entries';
 import { Icon } from '../icons';
 import { pageInfo } from '../seo';
+import { Select } from '../select';
 
 export const metadata = pageInfo(
   '/discover',
@@ -68,28 +69,31 @@ export default async function Discover({ searchParams }: Props) {
         {like ? (
           <input type="hidden" name="like" value={like.slug} />
         ) : (
-          <select aria-label="Rank by" name="metric" defaultValue={metric}>
-            {rankings.map((key, i) => (
-              <option key={key} value={key}>
-                {metrics[i]}
-              </option>
-            ))}
-          </select>
+          <Select
+            ariaLabel="Rank by"
+            name="metric"
+            defaultValue={metric}
+            options={rankings.map((key, i) => ({ value: key, label: metrics[i] }))}
+          />
         )}
-        <select aria-label="Type" name="type" defaultValue={type}>
-          <option value="">All types</option>
-          {[...types].sort().map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-        <select aria-label="Generation" name="gen" defaultValue={gen}>
-          <option value="">All generations</option>
-          {numerals.map((n, i) => (
-            <option key={n} value={i + 1}>
-              Gen {n}
-            </option>
-          ))}
-        </select>
+        <Select
+          ariaLabel="Type"
+          name="type"
+          defaultValue={type}
+          options={[
+            { value: '', label: 'All types' },
+            ...[...types].sort().map((t) => ({ value: t, label: t, type: t })),
+          ]}
+        />
+        <Select
+          ariaLabel="Generation"
+          name="gen"
+          defaultValue={gen}
+          options={[
+            { value: '', label: 'All generations' },
+            ...numerals.map((n, i) => ({ value: String(i + 1), label: 'Gen ' + n })),
+          ]}
+        />
         <label>
           <input type="checkbox" value="yes" name="evolved" defaultChecked={evolved} /> No further
           evolution

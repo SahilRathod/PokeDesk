@@ -17,6 +17,7 @@ import {
 import { pages, type Params, SpeciesLinks } from './catalog';
 import { Icon } from './icons';
 import { FormCards } from './field-links';
+import { Select } from './select';
 
 function GameList({ records }: { records: Game[] }) {
   return (
@@ -147,14 +148,15 @@ export function Places({ kind, slug, args }: { kind: string; slug?: string; args
             placeholder="Game or region"
             defaultValue={q}
           />
-          <select name="gen" aria-label="Generation" defaultValue={args.gen ?? ''}>
-            <option value="">All generations</option>
-            {numerals.map((n, i) => (
-              <option key={n} value={i + 1}>
-                Gen {n}
-              </option>
-            ))}
-          </select>
+          <Select
+            name="gen"
+            ariaLabel="Generation"
+            defaultValue={args.gen ?? ''}
+            options={[
+              { value: '', label: 'All generations' },
+              ...numerals.map((n, i) => ({ value: String(i + 1), label: 'Gen ' + n })),
+            ]}
+          />
           <button className="button">Filter</button>
         </form>
         <div className="row">
@@ -260,29 +262,33 @@ export function Places({ kind, slug, args }: { kind: string; slug?: string; args
           placeholder={s ? 'Place or method' : 'Pokémon, place or method'}
         />
         {!slug && (
-          <select aria-label="Game" name="game" defaultValue={game?.slug ?? ''}>
-            <option value="">All games</option>
-            {games.map((g) => (
-              <option key={g.id} value={g.slug}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+          <Select
+            ariaLabel="Game"
+            name="game"
+            defaultValue={game?.slug ?? ''}
+            options={[
+              { value: '', label: 'All games' },
+              ...games.map((g) => ({ value: g.slug, label: g.name })),
+            ]}
+          />
         )}
-        <select name="filter" aria-label="Encounter condition" defaultValue={filter}>
-          <option value="">All conditions</option>
-          {['Time', 'Season', 'Weather'].map((group) => (
-            <optgroup key={group} label={group}>
-              {encounterFilters
+        <Select
+          name="filter"
+          ariaLabel="Encounter condition"
+          defaultValue={filter}
+          options={[
+            { value: '', label: 'All conditions' },
+            ...['Time', 'Season', 'Weather'].flatMap((group) =>
+              encounterFilters
                 .filter(([, label]) => label.startsWith(group + ' '))
-                .map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label.slice(group.length + 1)}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
+                .map(([id, label]) => ({
+                  value: id,
+                  label: label.slice(group.length + 1),
+                  group,
+                })),
+            ),
+          ]}
+        />
         <button className="button">Search</button>
       </form>
       <div className="row">

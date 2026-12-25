@@ -47,19 +47,6 @@
 .extraFilters .hint {
   margin: 0.3rem 0;
 }
-.extraFilters select,
-.filters select {
-  appearance: none;
-  padding-right: 2rem;
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 19px) 53%,
-    calc(100% - 14px) 53%;
-  background-repeat: no-repeat;
-  background-size: 5px 5px;
-}
 @media (max-width: 1050px) {
   .extraFilters > div:first-of-type {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -100,7 +87,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
   }
-  .filters:has(+ .extraFilters) :is(input, button) {
+  .filters:has(+ .extraFilters) :is(input, .button) {
     grid-column: 1/-1;
   }
   .filters:has(+ .extraFilters) select {

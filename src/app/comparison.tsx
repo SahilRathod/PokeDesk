@@ -7,6 +7,8 @@ import type { comparisonMoves } from '@/domain/field';
 import { useDesk } from './desk';
 import { Member } from './tools';
 import { Icon } from './icons';
+import { Select } from './select';
+import { startNavigationLoader } from './loader';
 
 const labels = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'];
 const tabs = { stats: 'Base stats', defenses: 'Defenses', moves: 'Shared moves' };
@@ -140,12 +142,15 @@ function SharedMoves({
           value={q}
           onChange={(e) => search(e.target.value)}
         />
-        <select aria-label="Move category" value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">All categories</option>
-          {['Physical', 'Special', 'Status'].map((k) => (
-            <option key={k}>{k}</option>
-          ))}
-        </select>
+        <Select
+          ariaLabel="Move category"
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: '', label: 'All categories' },
+            ...['Physical', 'Special', 'Status'].map((k) => ({ value: k, label: k })),
+          ]}
+        />
       </div>
       <p role="status">
         {filtered.length} of {moves.shared.length} shared moves. Select a move for its full entry.
@@ -203,7 +208,10 @@ export function Compare({ ids, games, version, tab, traits, moves }: Props) {
   const shared = rows.filter((r) => r.weak > 1);
   const href = (values = ids, game = version, view = tab) =>
     '/compare?ids=' + values.join(',') + '&game=' + game + '&view=' + view;
-  const set = (values: number[]) => router.push(href(values), { scroll: false });
+  const set = (values: number[]) => {
+    startNavigationLoader();
+    router.push(href(values), { scroll: false });
+  };
   const add = () =>
     pick({ title: 'Add to comparison', omit: ids, onPick: (s) => set([...ids, s.id]) });
   const saved = Boolean(ids.length) && ids.every((n) => favorites.includes(n));
@@ -307,17 +315,15 @@ export function Compare({ ids, games, version, tab, traits, moves }: Props) {
                 </Link>
               ))}
             </nav>
-            <select
-              aria-label="Comparison game"
+            <Select
+              ariaLabel="Comparison game"
               value={version}
-              onChange={(e) => router.push(href(ids, e.target.value), { scroll: false })}
-            >
-              {games.map((g) => (
-                <option key={g.slug} value={g.slug}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
+              onChange={(next) => {
+                startNavigationLoader();
+                router.push(href(ids, next), { scroll: false });
+              }}
+              options={games.map((g) => ({ value: g.slug, label: g.name }))}
+            />
           </div>
           {tab === 'stats' && <Radar key={ids.join('-')} members={members} />}
           {tab === 'defenses' && (

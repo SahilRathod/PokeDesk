@@ -7,6 +7,7 @@
   --muted: #d0baad;
   --red: #ff886d;
   --panel: #322b2e;
+  --scroll-thumb: #6e5c57;
 }
 :root[data-theme='dark']
   :is(.poster, body:has(.poster) header.overlay, .collectionMeter, .showdown) {
@@ -59,6 +60,7 @@
   --ink: #291a17;
   --muted: #725e53;
   --line: #d9bfaa;
+  --scroll-thumb: #b89880;
 }
 .themeSwitch {
   width: 40px;
@@ -347,23 +349,28 @@
   position: absolute;
   inset-block: 0;
   width: 2px;
+  transform: translateX(-50%);
   background: var(--ink);
   pointer-events: none;
 }
 .wipe span:after {
-  content: '↔';
+  content: '';
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   background: var(--ink);
-  font-size: 1.25rem;
-  color: var(--paper);
   border-radius: 50%;
-  display: grid;
-  place-items: center;
   width: 36px;
   height: 36px;
+}
+.wipe span svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  color: var(--paper);
 }
 .wipe input {
   margin: 0;
@@ -518,7 +525,7 @@
   }
   .guide .encounterSearch select,
   .moveHead + .moveSearch select,
-  .moveHead + .moveSearch button {
+  .moveHead + .moveSearch .button {
     flex: 1 1 100%;
     width: 100%;
     max-width: 100%;

@@ -5,6 +5,7 @@ import { type Species, offensiveCoverage, types } from '@/domain/dex';
 import { learnset } from '@/domain/learnset';
 import { coverageIdeas } from '@/domain/recommend';
 import { TypeIcon } from './icons';
+import { Select } from './select';
 
 function choices(id: number) {
   const options = learnset(id).filter((m) => m.category !== 'Status');
@@ -45,26 +46,28 @@ export default function Offense({ members }: { members: Species[] }) {
               <span className="label">{selected.length} / 4</span>
             </div>
             {options.length ? (
-              <select
-                aria-label={'Add move for ' + s.name}
+              <Select
+                ariaLabel={'Add move for ' + s.name}
                 value=""
                 disabled={!ready || selected.length >= 4}
-                onChange={(e) => {
-                  if (e.target.value)
-                    change(s.id, [...selected.map((m) => m.name), e.target.value]);
+                onChange={(next) => {
+                  if (next) change(s.id, [...selected.map((m) => m.name), next]);
                 }}
-              >
-                <option value="">
-                  {selected.length === 4 ? 'Four moves selected' : 'Add move'}
-                </option>
-                {options
-                  .filter((m) => !selected.includes(m))
-                  .map((m) => (
-                    <option value={m.name} key={m.name}>
-                      {m.name} · {m.type}
-                    </option>
-                  ))}
-              </select>
+                options={[
+                  {
+                    value: '',
+                    label: selected.length === 4 ? 'Four moves selected' : 'Add move',
+                  },
+                  ...options
+                    .filter((m) => !selected.includes(m))
+                    .map((m) => ({
+                      value: m.name,
+                      label: m.name,
+                      type: m.type,
+                      meta: m.type,
+                    })),
+                ]}
+              />
             ) : (
               <Link href={'/pokemon/' + s.slug + '/moves'} className="inlineLink">
                 No records here. Check other games.

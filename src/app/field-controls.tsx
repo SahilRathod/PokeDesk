@@ -7,6 +7,7 @@ import { TypeIcon, Icon } from './icons';
 import { Art } from './art';
 import { Backup } from './backup';
 import { Scenery } from './scenery';
+import { Select } from './select';
 
 function TypeSelect({
   name,
@@ -19,19 +20,24 @@ function TypeSelect({
   onChange: (t: string) => void;
   exclude?: string;
 }) {
+  const options = [
+    ...(exclude ? [{ value: '', label: 'None' }] : []),
+    ...types.filter((t) => t !== exclude).map((t) => ({ value: t, label: t, type: t })),
+  ];
   return (
     <label className="typeSelect" data-type={value}>
       <span>{name}</span>
       <div>
-        {value ? <TypeIcon index={types.indexOf(value)} size={23} /> : <Icon name="add" />}
-        <select aria-label={name} value={value} onChange={(e) => onChange(e.target.value)}>
-          {exclude && <option value="">None</option>}
-          {types
-            .filter((t) => t !== exclude)
-            .map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-        </select>
+        <Select
+          variant="type"
+          ariaLabel={name}
+          value={value}
+          onChange={onChange}
+          options={options}
+          leadingIcon={
+            value ? <TypeIcon index={types.indexOf(value)} size={20} /> : <Icon name="add" size={18} />
+          }
+        />
       </div>
     </label>
   );
@@ -275,21 +281,18 @@ export function Collection({ initialGen = '' }: { initialGen?: string }) {
             setLimit(24);
           }}
         />
-        <select
-          aria-label="Generation"
+        <Select
+          ariaLabel="Generation"
           value={gen}
-          onChange={(e) => {
-            setGen(e.target.value);
+          onChange={(next) => {
+            setGen(next);
             setLimit(24);
           }}
-        >
-          <option value="">All generations</option>
-          {numerals.map((n, i) => (
-            <option key={n} value={i + 1}>
-              Gen {n}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: '', label: 'All generations' },
+            ...numerals.map((n, i) => ({ value: String(i + 1), label: 'Gen ' + n })),
+          ]}
+        />
         <div className="toggleGroup">
           {['All', 'Caught', 'Missing'].map((f) => (
             <button
