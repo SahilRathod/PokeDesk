@@ -90,13 +90,14 @@ export default async function Gallery({
           key={link(page)}
           ids={list.map((r) => r.s.id)}
           page={page}
-          entries={list.slice((page - 1) * 12, page * 12).map(({ s, edge }) => ({
+          entries={list.slice((page - 1) * 12, page * 12).map(({ s, width, height }) => ({
             id: s.id,
             name: s.name,
             japanese: s.japanese,
             slug: s.slug,
             type: s.types[0],
-            edge,
+            width,
+            height,
           }))}
         />
       ) : (

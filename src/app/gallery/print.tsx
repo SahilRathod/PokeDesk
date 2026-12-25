@@ -18,7 +18,8 @@ type Props = {
   slug: string;
   japanese: string;
   type: string;
-  edge: number;
+  width: number;
+  height: number;
 };
 export function Wall({ ids, entries, page }: { ids: number[]; entries: Props[]; page: number }) {
   const [selected, select] = useState<number | null>(null);
@@ -40,7 +41,8 @@ function Print({
   name,
   japanese,
   type,
-  edge,
+  width,
+  height,
   slug,
   eager,
   open,
@@ -87,7 +89,7 @@ function Print({
         <div>
           <strong>{name}</strong>
           <span>
-            {edge} × {edge} px
+            {width} × {height} px
           </span>
         </div>
         <Icon name="right" />
