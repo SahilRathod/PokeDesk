@@ -179,6 +179,7 @@ function Evolution({ s }: { s: Species }) {
 }
 export function Details({ s }: { s: Species }) {
   const best = s.stats.indexOf(Math.max(...s.stats));
+  const sprite = mediaSizes[s.id - 1].slice(2);
   return (
     <div id="profile" className="paper" data-type={s.types[0]}>
       <Chapters />
@@ -264,7 +265,12 @@ export function Details({ s }: { s: Species }) {
           <p className="hint">Incoming damage before abilities and held items.</p>
         </article>
       </div>
-      <Appearance key={s.id} id={s.id} name={s.name} />
+      <Appearance
+        key={s.id}
+        id={s.id}
+        name={s.name}
+        sprite={sprite.length ? sprite : undefined}
+      />
       <ProfileLinks s={s} />
       <div className="exploreSibling">
         <Link className="textlink" href={'/discover?like=' + s.slug} prefetch={false}>

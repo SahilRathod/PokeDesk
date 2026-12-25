@@ -42,6 +42,9 @@ export function Art({
           ? local + 'poster.png'
           : remote;
   const active = player === 'loading' || player === 'playing';
+  const hasRemoteGif = hero && !gif && Boolean(sprite?.length);
+  const canPlayGif = gif || hasRemoteGif;
+  const gifSrc = gif ? local + 'idle.gif' : '/art/gif-' + id;
   useEffect(() => {
     if (!active) return;
     const stage = mainImage.current?.closest('.stage');
@@ -108,13 +111,17 @@ export function Art({
       {active && (
         <img
           alt={name}
-          className={'art animation' + (player === 'loading' ? ' concealed' : '')}
-          src={local + 'idle.gif'}
+          className={
+            'art animation' +
+            (hasRemoteGif ? ' spriteGif' : '') +
+            (player === 'loading' ? ' concealed' : '')
+          }
+          src={gifSrc}
           onLoad={() => setPlayer('playing')}
           onError={() => setPlayer('error')}
         />
       )}
-      {gif && (
+      {canPlayGif && (
         <button
           type="button"
           className="button playback"
@@ -199,15 +206,19 @@ export function Viewer({
   const [dark, setDark] = useState(false);
   const [item, changeItem] = useState(id);
   const [zoom, setZoom] = useState(false);
+  const [showGif, setShowGif] = useState(false);
   const [size, setSize] = useState<number[]>([]);
   const [failed, setFailed] = useState(0);
   if (item !== id) {
     changeItem(id);
     setZoom(false);
+    setShowGif(false);
     setSize([]);
     setFailed(0);
   }
-  const asset = failed === 0 ? src : failed === 1 && fallback !== src ? fallback : undefined;
+  const activeSrc = showGif && sprite?.length ? '/art/gif-' + id : src;
+  const asset =
+    failed === 0 ? activeSrc : failed === 1 && fallback !== activeSrc ? fallback : undefined;
   useEffect(() => {
     const el = dialog.current!;
     el.showModal();
@@ -271,13 +282,14 @@ export function Viewer({
           <img
             alt={name}
             src={asset}
+            className={showGif && !zoom ? 'viewerGif' : undefined}
             onError={() => {
               setSize([]);
               setFailed((n) => n + 1);
             }}
             onLoad={(e) => {
               const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-              if (sidebar && Math.min(w, h) < 1280) {
+              if (sidebar && !showGif && Math.min(w, h) < 1280) {
                 setFailed(2);
                 return;
               }
@@ -319,6 +331,20 @@ export function Viewer({
         >
           {zoom ? 'Fit' : 'Actual size'}
         </button>
+        {sprite && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowGif(!showGif);
+              setZoom(false);
+              setSize([]);
+              setFailed(0);
+            }}
+            aria-pressed={showGif}
+          >
+            {showGif ? 'Show still' : 'Play GIF'}
+          </button>
+        )}
         <button onClick={() => setDark(!dark)} aria-pressed={dark}>
           {dark ? 'Light background' : 'Dark background'}
         </button>

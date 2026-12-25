@@ -52,9 +52,24 @@ export function Chapters() {
   );
 }
 
-export function Appearance({ id, name }: { id: number; name: string }) {
+export function Appearance({
+  id,
+  name,
+  sprite,
+}: {
+  id: number;
+  name: string;
+  sprite?: number[];
+}) {
   const [split, setSplit] = useState(false);
   const [percent, setPercent] = useState(50);
+  const [playGif, setPlayGif] = useState(true);
+  const [gifError, setGifError] = useState<{ regular?: boolean; shiny?: boolean }>({});
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setPlayGif(false);
+    }
+  }, []);
   return (
     <section className="block colors" id="colors" aria-labelledby="colorHeading">
       <div className="colorText">
@@ -118,6 +133,65 @@ export function Appearance({ id, name }: { id: number; name: string }) {
           <Icon name="star" size={15} /> Shiny
         </div>
       </div>
+      {sprite && sprite.length >= 2 && (
+        <div className="spriteStudy">
+          <div className="row spriteHead">
+            <span className="label">
+              <Icon name="play" size={13} /> Animated sprites · {sprite[0]} × {sprite[1]} px
+            </span>
+            <button
+              type="button"
+              className="button outline spriteToggle"
+              aria-pressed={playGif}
+              onClick={() => {
+                if (!playGif) setGifError({});
+                setPlayGif(!playGif);
+              }}
+            >
+              <Icon name={playGif ? 'pause' : 'play'} size={14} />
+              {playGif ? 'Pause GIFs' : 'Play GIFs'}
+            </button>
+          </div>
+          {playGif && (
+            <div className="spriteGrid">
+              <figure className="spriteCard">
+                <div className="spriteStage">
+                  {gifError.regular ? (
+                    <span className="hint">GIF unavailable</span>
+                  ) : (
+                    <img
+                      src={'/art/gif-' + id}
+                      alt={'Animated ' + name}
+                      loading="lazy"
+                      onError={() => setGifError((prev) => ({ ...prev, regular: true }))}
+                    />
+                  )}
+                </div>
+                <figcaption className="label">
+                  <Icon name="ball" size={14} /> Regular
+                </figcaption>
+              </figure>
+              <figure className="spriteCard">
+                <div className="spriteStage">
+                  {gifError.shiny ? (
+                    <span className="hint">Shiny GIF unavailable</span>
+                  ) : (
+                    <img
+                      src={'/art/shinygif-' + id}
+                      alt={'Animated shiny ' + name}
+                      loading="lazy"
+                      onError={() => setGifError((prev) => ({ ...prev, shiny: true }))}
+                    />
+                  )}
+                </div>
+                <figcaption className="label spriteShiny">
+                  <Icon name="star" size={14} /> Shiny
+                </figcaption>
+              </figure>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

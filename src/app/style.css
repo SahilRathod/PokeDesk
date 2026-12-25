@@ -463,12 +463,18 @@ kbd {
 }
 .subject .playback {
   position: absolute;
-  bottom: 4%;
-  right: 4%;
+  top: calc(50% - 58cqh + 3.2cqh);
+  right: calc(50% - 50cqw + var(--rail) + 3%);
+  bottom: auto;
+  left: auto;
+  min-height: 40px;
+  padding: 0 1rem;
+  font-size: 0.73rem;
   background: var(--ink);
   color: var(--paper);
   border-color: var(--paper);
   z-index: 2;
+  white-space: nowrap;
 }
 .noArt {
   display: grid;

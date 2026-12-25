@@ -164,6 +164,20 @@
   max-width: none;
   max-height: none;
 }
+.viewerCanvas img.viewerGif {
+  width: min(60vh, 440px);
+  height: min(60vh, 440px);
+  max-width: 85%;
+  max-height: 85%;
+  object-fit: contain;
+}
+.subject .art.spriteGif {
+  width: clamp(240px, 64%, 400px);
+  height: clamp(240px, 64%, 400px);
+  max-width: 82%;
+  max-height: 82%;
+  object-fit: contain;
+}
 .viewerActions {
   gap: 0 0.8rem;
   flex-wrap: wrap;
@@ -243,7 +257,12 @@
   .poster .subject .playback {
     top: calc(50% + 24.5cqh);
     bottom: auto;
-    translate: 50% -50%;
+    left: 50%;
+    right: auto;
+    translate: -50% -50%;
+    min-height: 38px;
+    padding: 0 0.9rem;
+    font-size: 0.71rem;
   }
   .poster .subject {
     width: min(96vw, 62cqh);
