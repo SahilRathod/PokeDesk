@@ -43,9 +43,15 @@ export default async function Discover({ searchParams }: Props) {
           <span className="label accent">National Pokédex　/　I–IX</span>
           <h1>Discover</h1>
         </div>
-        <Link className="textlink" href="/pokedex">
-          Browse the full index <Icon name="right" />
-        </Link>
+        <div className="actions">
+          <a className="button outline" href="/explore?view=picks">
+            <Icon name="star" />
+            For you
+          </a>
+          <Link className="textlink" href="/pokedex">
+            Browse the full index <Icon name="right" />
+          </Link>
+        </div>
       </div>
       {like && (
         <div className="seedRow">
