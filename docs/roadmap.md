@@ -128,6 +128,23 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 4. Make edits on both devices. Confirm one save and check that the other pauses. Merge and verify both catches. Delete only the disposable test account, refresh the second session and verify that local progress remains.
 5. Run `npm run verify` and `npm run check:standalone`. Check the preview with accounts disabled and the separate private test with sync enabled. Use the [hosting instructions](../README.md#account-hosting) for rollout.
 
+## Phase 8 · Search, evolution paths and an offline explorer
+
+- [x] Share type combinations, ability and stat filters across the Pokédex and Explorer. Reuse the multilingual search index.
+- [x] Follow 484 evolution links and inspect 702 method records across all 1,025 species.
+- [x] Recommend Pokémon locally using favorites, catches, recent profiles and team weaknesses.
+- [x] Make the guide available offline by choice. Bound image storage and exclude cloud data.
+- [x] Prepare a private static Next.js preview of Explorer with independent browser progress.
+- [ ] Verify the entire Node service on a permanent private host with real passkeys, storage and backups.
+
+### Acceptance walkthrough
+
+1. Filter for Fire and Flying with Solar Power and Generation I. Expect Charizard. Set speed to an inclusive range of 100–100 and verify that it remains.
+2. Select Wurmple and then Dustox. Confirm the route passes through Cascoon. Select Beautifly and check that it passes through Silcoon.
+3. Mark Eevee as caught, favorite Pikachu and add Charizard to the team. Check the explanations under For you, change the team and check again.
+4. Save the explorer offline. Disconnect, reload, search for ピカチュウ, save a favorite and reload again. Reconnect and remove the offline copy. Confirm the favorite remains.
+5. Run `npm run verify` and `npm run check:standalone`. Verify that passkey endpoints and private pages are absent from the explorer caches.
+
 ## Next milestones
 
 1. Obtain reviewed media for the six pilot species before extending the release check to the remaining collection.
