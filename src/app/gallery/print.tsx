@@ -2,7 +2,15 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Icon } from '../icons';
-import { Viewer } from '../art';
+import dynamic from 'next/dynamic';
+const Album = dynamic(() => import('./album'), {
+  ssr: false,
+  loading: () => (
+    <div className="toast" role="status">
+      Opening artwork…
+    </div>
+  ),
+});
 
 type Props = {
   id: number;
@@ -11,18 +19,36 @@ type Props = {
   japanese: string;
   type: string;
   edge: number;
-  eager: boolean;
 };
-export function Print({ id, name, japanese, type, edge, slug, eager }: Props) {
-  const [open, setOpen] = useState(false);
+export function Wall({ ids, entries, page }: { ids: number[]; entries: Props[]; page: number }) {
+  const [selected, select] = useState<number | null>(null);
+  return (
+    <>
+      <div className="prints">
+        {entries.map((item, i) => (
+          <Print key={item.id} {...item} eager={i < 3} open={() => select((page - 1) * 12 + i)} />
+        ))}
+      </div>
+      {selected !== null && (
+        <Album ids={ids} index={selected} choose={select} close={() => select(null)} />
+      )}
+    </>
+  );
+}
+function Print({
+  id,
+  name,
+  japanese,
+  type,
+  edge,
+  slug,
+  eager,
+  open,
+}: Props & { eager: boolean; open: () => void }) {
   const [unavailable, setUnavailable] = useState(false);
   return (
     <article className="printCard" data-type={type}>
-      <button
-        className="printPanel"
-        aria-label={'View ' + name + ' artwork'}
-        onClick={() => setOpen(true)}
-      >
+      <button className="printPanel" aria-label={'View ' + name + ' artwork'} onClick={open}>
         <span className="printRays" aria-hidden="true" />
         <span className="printLegend">
           Nº {String(id).padStart(4, '0')} <Icon name="star" size={14} />
@@ -66,7 +92,6 @@ export function Print({ id, name, japanese, type, edge, slug, eager }: Props) {
         </div>
         <Icon name="right" />
       </Link>
-      {open && <Viewer id={id} name={name} src={'/art/full-' + id} close={() => setOpen(false)} />}
     </article>
   );
 }

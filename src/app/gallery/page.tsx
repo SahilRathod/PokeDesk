@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { dex, types } from '@/domain/dex';
+import { search, types, numerals } from '@/domain/dex';
 import { galleryIndex } from '@/domain/previews';
 import { pageInfo } from '../seo';
-import { Print } from './print';
+import { Wall } from './print';
+import './gallery.css';
 
 export const metadata = pageInfo(
   '/gallery',
@@ -23,11 +24,13 @@ export default async function Gallery({
       ? Number(params.size)
       : 1280;
   const sort = params.sort === 'largest' || params.sort === 'national' ? params.sort : 'featured';
-  const list = galleryIndex(dex, type, size, sort);
+  const q = typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '';
+  const gen = typeof params.gen === 'string' && /^[1-9]$/.test(params.gen) ? params.gen : '';
+  const list = galleryIndex(search(q, '', gen), type, size, sort);
   const pages = Math.max(1, Math.ceil(list.length / 12));
   const page = Math.min(pages, Math.max(1, Number.parseInt(String(params.page), 10) || 1));
   const link = (p: number) =>
-    '/gallery?' + new URLSearchParams({ type, size: String(size), sort, page: String(p) });
+    '/gallery?' + new URLSearchParams({ q, gen, type, size: String(size), sort, page: String(p) });
   return (
     <section className="paper page galleryPage">
       <span className="label accent">National collection　/　Artwork</span>
@@ -37,7 +40,23 @@ export default async function Gallery({
           Trainer card →
         </Link>
       </div>
-      <form action="/gallery" className="filters galleryFilters" key={link(page)}>
+      <form action="/gallery" className="filters galleryFilters" key={'filters-' + link(page)}>
+        <input
+          aria-label="Search artwork"
+          name="q"
+          type="search"
+          maxLength={100}
+          placeholder="Name or number"
+          defaultValue={q}
+        />
+        <select name="gen" defaultValue={gen} aria-label="Generation">
+          <option value="">All generations</option>
+          {numerals.map((g, i) => (
+            <option key={g} value={i + 1}>
+              Gen {g}
+            </option>
+          ))}
+        </select>
         <select aria-label="Type" name="type" defaultValue={type}>
           <option value="">All types</option>
           {[...types].sort().map((t) => (
@@ -67,22 +86,30 @@ export default async function Gallery({
         </Link>
       </div>
       {list.length ? (
-        <div className="prints">
-          {list.slice((page - 1) * 12, page * 12).map(({ s, edge }, i) => (
-            <Print
-              key={s.id}
-              id={s.id}
-              name={s.name}
-              japanese={s.japanese}
-              slug={s.slug}
-              type={s.types[0]}
-              edge={edge}
-              eager={i < 3}
-            />
-          ))}
-        </div>
+        <Wall
+          key={link(page)}
+          ids={list.map((r) => r.s.id)}
+          page={page}
+          entries={list.slice((page - 1) * 12, page * 12).map(({ s, edge }) => ({
+            id: s.id,
+            name: s.name,
+            japanese: s.japanese,
+            slug: s.slug,
+            type: s.types[0],
+            edge,
+          }))}
+        />
       ) : (
-        <p>No artwork matches these filters. Choose another type or a lower resolution.</p>
+        <div className="missingPrint">
+          <h2>No matching prints</h2>
+          <p>
+            The gallery only includes illustrations at least 1,280 pixels wide and tall. Try a
+            different filter or look up the species in the Pokédex.
+          </p>
+          <Link className="button" href={'/pokedex?' + new URLSearchParams({ q, type, gen })}>
+            Search Pokédex
+          </Link>
+        </div>
       )}
       {pages > 1 && (
         <nav aria-label="Gallery pages" className="pages">
@@ -102,8 +129,8 @@ export default async function Gallery({
         </nav>
       )}
       <p className="hint">
-        Open a print to see its full resolution. The gallery lists sources measured at 1,280 pixels
-        or more on both sides. Availability may change.
+        Open a print, then swipe or use the arrow keys to browse. The gallery lists sources measured
+        at 1,280 pixels or more on both sides. Availability may change.
       </p>
     </section>
   );

@@ -1,0 +1,303 @@
+.galleryPage .galleryFilters {
+  grid-template-columns: 1.4fr 1fr 1fr 1.08fr 1fr auto;
+  gap: 0.65rem;
+}
+.galleryPage .galleryFilters :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  padding-left: 1rem;
+  font-size: 1rem;
+}
+.galleryPage .galleryFilters select {
+  appearance: none;
+  padding-right: 1.9rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  background-position:
+    calc(100% - 19px) 53%,
+    calc(100% - 14px) 53%;
+}
+.missingPrint {
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.missingPrint p {
+  margin: 1.25rem 0;
+  max-width: 54ch;
+}
+body:has(.exhibition[open]) {
+  overflow: hidden;
+}
+.exhibition[open] {
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 400px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'header header' 'canvas info' 'footer info';
+  overflow: hidden;
+}
+.exhibition .viewerHead {
+  grid-area: header;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--pen) 25%, transparent);
+}
+.exhibition .viewerHead strong {
+  font-size: clamp(1.55rem, 2.2vw, 2.4rem);
+}
+.exhibition .viewerCanvas {
+  grid-area: canvas;
+  isolation: isolate;
+  position: relative;
+  border: 0;
+  container-type: inline-size;
+}
+.exhibition .viewerCanvas:not(.fullPixels) {
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  background:
+    radial-gradient(color-mix(in srgb, var(--pen) 10%, transparent) 1px, transparent 1px) 0 0/7px
+      7px,
+    color-mix(in srgb, var(--type) 16%, var(--panel));
+}
+.exhibition .viewerCanvas:not(.fullPixels):before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: min(78%, 63vh);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  opacity: 0.26;
+  border-radius: 50%;
+  outline: 1px dashed;
+  outline-offset: 8px;
+  z-index: -1;
+}
+.editionNumber {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  color: var(--type);
+  opacity: 0.2;
+  z-index: -1;
+  font:
+    400 45cqw/1 Anton,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.exhibition .viewerCanvas:not(.fullPixels) img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 0 #1d0a1a18);
+}
+.exhibition .viewerActions {
+  grid-area: footer;
+  border-top: 1px solid color-mix(in srgb, var(--pen) 25%, transparent);
+  padding: 0.45rem 1.4rem;
+  font-size: 0.94rem;
+}
+.exhibitInfo {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  overflow: auto;
+  border-left: 1px solid color-mix(in srgb, var(--pen) 24%, transparent);
+  padding: clamp(1.15rem, 2.25vw, 2rem);
+  color: var(--pen);
+}
+.exhibitInfo .label {
+  font-size: 0.84rem;
+  color: var(--pen);
+}
+.plateTitle {
+  margin-block: auto;
+}
+.plateTitle [lang] {
+  font:
+    400 1.2rem Mochiy,
+    sans-serif;
+}
+.plateTitle strong {
+  display: block;
+  text-transform: uppercase;
+  font:
+    400 clamp(2.5rem, 3.5vw, 3.55rem)/1.1 Anton,
+    sans-serif;
+  margin: 0.4rem 0 1.1rem;
+  overflow-wrap: anywhere;
+}
+.plateTitle .badge {
+  font-size: 0.84rem;
+  background: color-mix(in srgb, var(--type) 18%, var(--panel));
+  color: var(--pen);
+}
+.exhibitInfo dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding-block: 0.85rem;
+  border-block-start: 1px dashed color-mix(in srgb, var(--pen) 28%, transparent);
+  font-size: 0.95rem;
+}
+.exhibitInfo dd {
+  text-align: right;
+  font-weight: 800;
+}
+.exhibitInfo .button {
+  background: var(--pen);
+  color: var(--panel);
+  border-color: var(--pen);
+}
+.exhibitInfo .button:hover {
+  background: var(--type);
+  color: #fff;
+}
+.exhibitInfo .round {
+  border-color: currentColor;
+  color: var(--pen);
+}
+.exhibitInfo .save[aria-pressed='true'] {
+  color: var(--red);
+}
+.turnPages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.turnPages button:first-child svg {
+  rotate: 180deg;
+}
+@media (max-width: 1220px) {
+  .galleryPage .galleryFilters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .exhibition[open] {
+    grid-template-areas: 'header' 'canvas' 'footer' 'info';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  .exhibitInfo {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    border-left: none;
+    border-top: 1px solid var(--line);
+    padding: 0.75rem 1rem;
+  }
+  .exhibitInfo dl,
+  .plateTitle strong,
+  .plateTitle [lang],
+  .turnPages span {
+    display: none;
+  }
+  .exhibitInfo .row {
+    display: contents;
+  }
+  .exhibitInfo .row > .label {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .exhibitInfo .save {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .plateTitle {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .turnPages {
+    grid-row: 2;
+    grid-column: 2;
+    gap: 0.8rem;
+  }
+  .exhibitInfo .button {
+    grid-column: 1/-1;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+  }
+  .exhibition .viewerActions {
+    padding: 0.35rem 0.9rem;
+    gap: 0.6rem;
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 620px) {
+  .galleryPage .galleryFilters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .galleryPage .galleryFilters :is(input, button) {
+    grid-column: 1/-1;
+  }
+  .galleryPage .galleryFilters select {
+    padding-left: 0.7rem;
+    font-size: 0.9rem;
+  }
+  .exhibition .viewerHead {
+    padding: 0.6rem 0.9rem;
+    gap: 0.55rem;
+  }
+  .exhibition .viewerActions {
+    justify-content: space-around;
+    gap: 0 0.7rem;
+  }
+  .exhibition .viewerActions span {
+    width: 100%;
+    text-align: center;
+    margin: 0.3rem auto 0;
+  }
+  .exhibitInfo {
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .plateTitle .badge {
+    font-size: 0.76rem;
+  }
+  .exhibition .viewerActions button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 380px) {
+  .galleryPage .galleryFilters {
+    grid-template-columns: 1fr;
+  }
+  .galleryPage .galleryFilters select {
+    grid-column: 1/-1;
+  }
+}
+@media (max-height: 580px) {
+  .exhibitInfo dl,
+  .plateTitle,
+  .exhibitInfo .row > .label {
+    display: none;
+  }
+  .exhibitInfo {
+    display: flex;
+    gap: 0.65rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    padding: 0.5rem;
+  }
+  .exhibitInfo .button {
+    flex: 1;
+  }
+  .turnPages span {
+    display: none;
+  }
+  .exhibition .viewerActions span {
+    width: auto;
+  }
+  .exhibition .viewerHead {
+    padding: 0.35rem 1rem;
+  }
+}
