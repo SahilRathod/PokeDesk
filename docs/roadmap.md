@@ -145,6 +145,22 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 4. Save the explorer offline. Disconnect, reload, search for ピカチュウ, save a favorite and reload again. Reconnect and remove the offline copy. Confirm the favorite remains.
 5. Run `npm run verify` and `npm run check:standalone`. Verify that passkey endpoints and private pages are absent from the explorer caches.
 
+## Phase 9 · Art gallery and private cloud testing
+
+- [x] Filter the high-resolution gallery by name, National number, generation, type and minimum size.
+- [x] Browse across page boundaries with arrows, buttons or a swipe. Keep favorites and profile links within reach.
+- [x] Validate reviewed PNG and GIF pairs in a private queue, including decoded frames and file hashes.
+- [x] Prepare the full route set for a private Worker preview with D1 storage and test concurrent saves, session revocation and account deletion.
+- [ ] Verify platform passkeys on a physical phone and desktop, restore a database backup and confirm account recovery.
+- [ ] Clear public artwork review. The measured inventory has 526 qualifying still previews and no qualifying linked GIFs.
+
+### Acceptance walkthrough
+
+1. Open the gallery, select Charizard and move to Pikachu. Set a dark background and save a favorite. Confirm the background stays selected as the print changes and the favorite appears on the trainer card.
+2. Find ピカチュウ with Generation I selected. Set the minimum to 3,000 pixels, confirm the empty result and reset the filters. Check a large original at actual size in landscape.
+3. Test the [private cloud build](../README.md#private-cloud-preview). Use a disposable passkey, save from device A, restore on B and try conflicting edits. Confirm the stale save stops, then sign out and delete the test account.
+4. Run the [media checks](../README.md#artwork-inventory-and-release-checks). Keep public release blocked until the pilot and full checks pass.
+
 ## Next milestones
 
 1. Obtain reviewed media for the six pilot species before extending the release check to the remaining collection.
