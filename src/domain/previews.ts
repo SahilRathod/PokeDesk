@@ -1,6 +1,10 @@
 import sizes from './media-sizes.json' with { type: 'json' };
+import archive from './wikidex.json' with { type: 'json' };
 import better from './alternate-sizes.json' with { type: 'json' };
 
+// Source paths come only from the measured inventory. Do not accept external URLs from callers.
+const prints: Record<string, (number | string)[]> = archive;
+export const wikiRoot = 'https://images.wikidexcdn.net/mwuploads/wikidex/';
 const larger: Record<string, number[]> = better;
 const raw = 'https://raw.githubusercontent.com/';
 const revision = 'b1327ba57ea030b1c3a799bafa987d7dbea0043d';
@@ -30,6 +34,11 @@ export function previewOptions(id: number) {
         String(id).padStart(3, '0') +
         '.png',
     });
+  const page = prints[id];
+  if (page) {
+    const [w, h, path] = page;
+    options.push({ source: 'WikiDex', size: [Number(w), Number(h)], url: wikiRoot + path });
+  }
   return options.sort((a, b) => Math.min(...b.size) - Math.min(...a.size));
 }
 
@@ -45,7 +54,10 @@ export function galleryIndex<T extends { id: number; types: string[] }>(
     featured.includes(id) ? featured.indexOf(id) : id + featured.length;
   return items
     .filter((s) => !type || s.types.includes(type))
-    .map((s) => ({ s, edge: Math.min(...previewOptions(s.id)[0].size) }))
+    .map((s) => {
+      const [width, height] = previewOptions(s.id)[0].size;
+      return { s, edge: Math.min(width, height), width, height };
+    })
     .filter((item) => item.edge >= Math.max(1280, minimum))
     .sort((a, b) =>
       sort === 'largest'
