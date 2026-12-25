@@ -6,17 +6,16 @@ import {
   verifyAuthenticationResponse,
 } from '@simplewebauthn/server';
 import {
-  Trainers,
+  syncHost,
+  trainerStore,
   newToken,
   syncOrigin,
-  storeFile,
   stepLifetime,
   ttl,
 } from '@/domain/trainer-store';
 import { maxFileBytes } from '@/domain/progress';
 
 export const runtime = 'nodejs';
-let store: Trainers | undefined;
 const reply = (data: unknown, status = 200) =>
   NextResponse.json(data, {
     status,
@@ -51,10 +50,7 @@ async function read(req: Request) {
 // The sync origin is an explicit runtime choice, independent of the public sitemap.
 export async function POST(req: NextRequest) {
   try {
-    const origin = syncOrigin(
-      process.env.POKEDESK_SYNC_ORIGIN ??
-        (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : undefined),
-    );
+    const origin = syncOrigin(syncHost());
     if (!origin) return reply({ enabled: false });
     if (
       req.headers.get('origin') !== origin ||
@@ -78,12 +74,12 @@ export async function POST(req: NextRequest) {
       return response;
     }
     const session = cookie('session');
-    const db = (store ??= new Trainers(storeFile(process.env.POKEDESK_DATA_DIR || 'private/sync')));
-    const user = db.account(session);
+    const db = trainerStore();
+    const user = await db.account(session);
     const { action } = body;
     if (action === 'state') return reply({ enabled: true, account: user ?? null });
     if (action === 'logout') {
-      db.logout(session);
+      await db.logout(session);
       return set(set(reply({ enabled: true, account: null }), 'session', '', 0), 'step', '', 0);
     }
     if (action === 'save' || action === 'remove' || action === 'check') {
@@ -96,7 +92,7 @@ export async function POST(req: NextRequest) {
         if (typeof body.data !== 'string') return fail(400, 'Invalid progress.');
         let account;
         try {
-          account = db.save(user.handle, user.revision, body.data);
+          account = await db.save(user.handle, user.revision, body.data);
         } catch (error) {
           if ((error as NodeJS.ErrnoException).code) throw error;
           return fail(400, 'Check the team, IDs and move choices in this backup.');
@@ -122,12 +118,12 @@ export async function POST(req: NextRequest) {
               authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
             })
           : await generateAuthenticationOptions({ rpID, userVerification: 'required' });
-      const token = db.start(action, options.challenge, handle);
+      const token = await db.start(action, options.challenge, handle);
       if (!token) return fail(429, 'Too many pending sign-ins. Try again in a few minutes.');
       return set(reply({ enabled: true, options }), 'step', token, stepLifetime);
     }
     if (action !== 'verify') return fail(400, 'Unknown request.');
-    const step = db.take(cookie('step'));
+    const step = await db.take(cookie('step'));
     const denied = () => fail(401, 'The passkey could not be verified. Try again.');
     if (
       !step ||
@@ -150,11 +146,11 @@ export async function POST(req: NextRequest) {
       if (
         !result?.verified ||
         result.registrationInfo.credential.id !== response.id ||
-        !db.create(handle, result.registrationInfo.credential)
+        !(await db.create(handle, result.registrationInfo.credential))
       )
         return denied();
     } else {
-      const saved = db.credential(response.id);
+      const saved = await db.credential(response.id);
       if (!saved || response.response?.userHandle !== saved.handle) return denied();
       if (
         step.action === 'remove' &&
@@ -169,19 +165,24 @@ export async function POST(req: NextRequest) {
       }).catch(() => null);
       if (
         !result?.verified ||
-        !db.advance(response.id, saved.handle, saved.counter, result.authenticationInfo.newCounter)
+        !(await db.advance(
+          response.id,
+          saved.handle,
+          saved.counter,
+          result.authenticationInfo.newCounter,
+        ))
       )
         return denied();
       handle = saved.handle;
       if (step.action === 'remove') {
-        if (db.account(session)?.revision !== body.revision) return denied();
-        if (!db.remove(handle, body.revision)) return denied();
+        if ((await db.account(session))?.revision !== body.revision) return denied();
+        if (!(await db.remove(handle, body.revision))) return denied();
         return set(set(reply({ enabled: true, account: null }), 'session', '', 0), 'step', '', 0);
       }
     }
-    const token = db.login(handle);
+    const token = await db.login(handle);
     return set(
-      set(reply({ enabled: true, account: db.account(token) }), 'session', token, ttl),
+      set(reply({ enabled: true, account: await db.account(token) }), 'session', token, ttl),
       'step',
       '',
       0,
