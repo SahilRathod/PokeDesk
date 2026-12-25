@@ -3,6 +3,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'no
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
+import { verifiedMedia } from './media.mjs';
 import { publicOrigin } from '../src/domain/origin.ts';
 const root = fileURLToPath(new URL('../', import.meta.url));
 if (
@@ -11,6 +12,7 @@ if (
   !existsSync('vite.config.ts')
 )
   throw Error('Run this adapter inside the dedicated Vinext staging checkout.');
+const approved = await verifiedMedia('public/media', root);
 const sync = publicOrigin(process.env.POKEDESK_SYNC_ORIGIN);
 const copy = (from, to) => cpSync(resolve(root, from), to, { recursive: true });
 const patch = (file, before, after) => {
@@ -45,7 +47,12 @@ for (const name of images.filter((n) => /^\d+(-full)?\.webp$/.test(n))) {
 writeFileSync('domain/prints.json', JSON.stringify({ posters, cards, edges }));
 writeFileSync(
   'domain/media.ts',
-  'export async function stageMedia(_id:string){return { custom:false,gif:false }}\n',
+  `const pairs = new Set<string>(${JSON.stringify(approved)});
+export async function stageMedia(id: string) {
+  const enabled = pairs.has(id);
+  return { custom: enabled, gif: enabled };
+}
+`,
 );
 patch('app/explore/offline.tsx', 'link[as=script]', 'link[as=script],link[rel=modulepreload]');
 patch('app/poster.tsx', "process.cwd() + '/public/media/' + number(s.id)", 'number(s.id)');
