@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons';
 
 export function Art({
@@ -180,6 +180,9 @@ export function Viewer({
   fallback,
   close,
   sprite,
+  sidebar,
+  turn,
+  ink,
 }: {
   name: string;
   id: number;
@@ -187,12 +190,23 @@ export function Viewer({
   fallback?: string;
   close: () => void;
   sprite?: number[];
+  sidebar?: ReactNode;
+  turn?: (direction: number) => void;
+  ink?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const [dark, setDark] = useState(false);
+  const [item, changeItem] = useState(id);
   const [zoom, setZoom] = useState(false);
   const [size, setSize] = useState<number[]>([]);
   const [failed, setFailed] = useState(0);
+  if (item !== id) {
+    changeItem(id);
+    setZoom(false);
+    setSize([]);
+    setFailed(0);
+  }
   const asset = failed === 0 ? src : failed === 1 && fallback !== src ? fallback : undefined;
   useEffect(() => {
     const el = dialog.current!;
@@ -201,7 +215,15 @@ export function Viewer({
   }, []);
   return (
     <dialog
-      className={'viewer' + (dark ? ' night' : '')}
+      className={'viewer' + (dark ? ' night' : '') + (sidebar ? ' exhibition' : '')}
+      data-type={ink}
+      onKeyDown={(e) => {
+        if (!turn || zoom || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          turn(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      }}
       ref={dialog}
       aria-label={name + ' artwork'}
       onClose={(e) => {
@@ -210,7 +232,7 @@ export function Viewer({
     >
       <div className="viewerHead">
         <span className="label">Nº {String(id).padStart(4, '0')}</span>
-        <strong>{name}</strong>
+        <strong aria-live="polite">{name}</strong>
         <button
           className="round"
           aria-label="Close artwork"
@@ -219,13 +241,48 @@ export function Viewer({
           <Icon name="cross" />
         </button>
       </div>
-      <div className={'viewerCanvas' + (zoom ? ' fullPixels' : '')}>
+      <div
+        key={id}
+        className={'viewerCanvas' + (zoom ? ' fullPixels' : '')}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          swipe.current =
+            turn && !zoom && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchCancel={() => {
+          swipe.current = null;
+        }}
+        onTouchEnd={(e) => {
+          const start = swipe.current;
+          swipe.current = null;
+          if (!start || !turn || zoom || e.touches.length || !e.changedTouches.length) return;
+          const end = e.changedTouches[0];
+          const dx = end.clientX - start.x;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > 1.8 * Math.abs(end.clientY - start.y))
+            turn(dx < 0 ? 1 : -1);
+        }}
+      >
+        {sidebar && !zoom && (
+          <span className="editionNumber" aria-hidden="true">
+            {String(id).padStart(3, '0')}
+          </span>
+        )}
         {asset ? (
           <img
             alt={name}
             src={asset}
-            onError={() => setFailed((n) => n + 1)}
-            onLoad={(e) => setSize([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])}
+            onError={() => {
+              setSize([]);
+              setFailed((n) => n + 1);
+            }}
+            onLoad={(e) => {
+              const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+              if (sidebar && Math.min(w, h) < 1280) {
+                setFailed(2);
+                return;
+              }
+              setSize([w, h]);
+            }}
           />
         ) : (
           <p role="alert">
@@ -236,6 +293,7 @@ export function Viewer({
           </p>
         )}
       </div>
+      {sidebar}
       <div className="viewerActions">
         <span aria-live="polite">
           {!asset
