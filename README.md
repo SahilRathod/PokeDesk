@@ -15,6 +15,9 @@ Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English 
 
 | Try it locally | What to look for |
 | --- | --- |
+| [Evolution explorer](http://localhost:3000/explore?species=sylveon) | Switch branches, check methods, then compare a path. |
+| [Advanced filters](http://localhost:3000/pokedex?type=Fire&also=Flying&ability=Solar+Power&sort=speed) | Find dual types with a hidden ability and sort by speed. |
+| [For you](http://localhost:3000/explore?view=picks) | Find uncaught evolutions, defensive partners and matches to saved Pokémon. |
 | [Trainer card](http://localhost:3000/me) | Choose a partner, open a region’s collection and review your team. |
 | [Art gallery](http://localhost:3000/gallery) | Browse 526 high-resolution illustrations by type or size. Open a print for the original pixels. |
 | [Largest prints](http://localhost:3000/gallery?size=3000&sort=largest) | Compare a fitted illustration with the 3,535 × 3,535 Skeledirge original. |
@@ -39,6 +42,16 @@ Open [PokeDesk](http://localhost:3000). Press **/** and enter a name in English 
 | [Regions](http://localhost:3000/guide/regions) | Open a region, choose a game and check its available data. |
 | [Encounters](http://localhost:3000/guide/encounters?species=pikachu&game=red) | Find places, methods and recorded level spans in a specific version. |
 | [Collection](http://localhost:3000/guide/collection) | See each generation’s starters, track catches and restore a backup. |
+
+## Explorer and offline access
+
+**Explorer** uses the same 1,025 entries and filter rules as the Pokédex. In **Search**, mix up to two types, single or dual typing, generation, evolution stage, ability, incoming attack type, inclusive stat bounds and ordering. A resistance includes immunity and ignores ability effects. Stage refers to the default species family. The index accepts Japanese names, gender symbols and padded National numbers. Each filtered URL preserves the selected options.
+
+**Evolution** traces the selected species from its base, including both branches of Wurmple and all eight Eevee evolutions. A method's game label indicates its introduction. Availability may differ across versions and forms. **For you** uses this browser's catches, favorites, team and recent profiles. It suggests direct evolutions, defensive partners and close stat matches from other families. It skips known entries, gives a reason for each pick and fills spare places with spotlight picks. Ranking needs no account or network request.
+
+In a production build on HTTPS or localhost, open **Explorer → Offline access → Save offline**. After confirmation, bookmark `/explore`. The service worker saves a static copy of the explorer, its same-origin scripts, styles and three fonts. It keeps up to 32 recent illustrations of at most 600,000 bytes each. It never caches account responses, personal pages, server component requests or writes. The full app redirects offline document requests for the home page, Pokédex and individual profiles to the saved explorer. Full profiles, cloud sync and uncached images need a connection.
+
+Use **Refresh copy** after a deployment. **Remove copy** clears the explorer caches and unregisters its worker while keeping progress. Browser storage limits and eviction still apply. Export a backup before clearing site data.
 
 ## Explore and plan
 
@@ -157,7 +170,7 @@ node .next/standalone/server.js
 
 The standalone check builds the package, starts a temporary copy with a disposable database, checks public and private routes, static files, origin handling and passkey options, then closes it. The bundle includes public files, static chunks and runtime dependencies. Copy the complete `.next/standalone` directory, including its nested `.next` folder, to a compatible host. Start `server.js` from that directory. Set `PORT` and `HOSTNAME` as needed. The image optimizer needs a writable cache. Remote previews need outbound access to raw.githubusercontent.com.
 
-For production, set **POKEDESK_ORIGIN** to the site's HTTPS origin without a path. Use `export POKEDESK_ORIGIN=https://your-domain.example` in a POSIX shell or `$env:POKEDESK_ORIGIN = "https://your-domain.example"` in PowerShell, replacing the example with the actual domain. The build embeds this public value. Rebuild after a domain change. The sitemap currently lists 4,655 public URLs. Trainer card, Favorites, My team and Collection stay excluded and request no indexing.
+For production, set **POKEDESK_ORIGIN** to the site's HTTPS origin without a path. Use `export POKEDESK_ORIGIN=https://your-domain.example` in a POSIX shell or `$env:POKEDESK_ORIGIN = "https://your-domain.example"` in PowerShell, replacing the example with the actual domain. The build embeds this public value. Rebuild after a domain change. The sitemap currently lists 4,656 public URLs. Trainer card, Favorites, My team and Collection stay excluded and request no indexing.
 
 1. Run `npm ci` with the lockfile. Supply all reviewed media and keep private reviews out of the public directory.
 2. Run `npm run release:check`. This checks the origin, tests, types, build, every local media pair with its review record and the standalone server. A failed check blocks release. The command does not publish the site.

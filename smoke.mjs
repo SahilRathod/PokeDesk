@@ -63,6 +63,8 @@ try {
   for (const path of [
     '/',
     '/gallery?size=2048',
+    '/explore?species=sylveon',
+    '/pokedex?type=Fire&also=Flying&stage=Final',
     '/discover',
     '/compare?ids=6,9',
     '/pokemon/charizard',
@@ -81,10 +83,11 @@ try {
         origin + path.split('?')[0],
         path,
       );
-    if (path === '/')
+    if (path === '/' || path.startsWith('/explore'))
       for (const part of new Set(html.match(/\/_next\/static\/[^" ]+?\.(?:js|css)/g)))
         assert.equal((await fetch(base + part)).status, 200, part);
   }
+  assert.match(await load('/explorer-sw.js'), /pokedesk-guide-v1/);
   const sitemap = await load('/sitemap.xml');
   assert.equal(sitemap.match(/<loc>/g)?.length ?? 0, origin ? publicPaths().length : 0);
   assert((await load('/robots.txt')).includes(origin ? origin + '/sitemap.xml' : 'Disallow: /'));
