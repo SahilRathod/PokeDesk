@@ -45,7 +45,7 @@ test('gallery requires 1280 pixels on both axes and keeps smaller previews off t
 test('gallery is public while personal data, health and the sync endpoint stay out of the sitemap', () => {
   const paths = publicPaths();
   assert(paths.includes('/gallery'));
-  assert.equal(paths.length, 4655);
+  assert.equal(paths.length, 4656);
   for (const p of ['/me', '/api/trainer', '/health']) assert(!paths.includes(p));
   assert.deepEqual(pageInfo('/me', 'Account', 'Profile', true).robots, {
     index: false,
