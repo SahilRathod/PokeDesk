@@ -34,9 +34,12 @@ async function post(action: string, values: Record<string, unknown> = {}) {
     cache: 'no-store',
     signal: AbortSignal.timeout(15000),
   });
-  const result = await res.json();
+  const result = (await res.json()) as State & {
+    error?: string;
+    options?: PublicKeyCredentialCreationOptionsJSON | PublicKeyCredentialRequestOptionsJSON;
+  };
   if (!res.ok) {
-    const e = new ServiceError(result.error);
+    const e = new ServiceError(result.error || 'The cloud service could not process this request.');
     e.status = res.status;
     throw e;
   }
