@@ -152,7 +152,7 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 - [x] Validate reviewed PNG and GIF pairs in a private queue, including decoded frames and file hashes.
 - [x] Prepare the full route set for a private Worker preview with D1 storage and test concurrent saves, session revocation and account deletion.
 - [ ] Verify platform passkeys on a physical phone and desktop, restore a database backup and confirm account recovery.
-- [ ] Clear public artwork review. The measured inventory has 526 qualifying still previews and no qualifying linked GIFs.
+- [ ] Clear public artwork review. At the end of Phase 9, 526 stills met the size requirement and no linked GIF did.
 
 ### Acceptance walkthrough
 
@@ -160,6 +160,23 @@ Verify rights, species and form, transparency, framing, loop quality, mobile tra
 2. Find ピカチュウ with Generation I selected. Set the minimum to 3,000 pixels, confirm the empty result and reset the filters. Check a large original at actual size in landscape.
 3. Test the [private cloud build](../README.md#private-cloud-preview). Use a disposable passkey, save from device A, restore on B and try conflicting edits. Confirm the stale save stops, then sign out and delete the test account.
 4. Run the [media checks](../README.md#artwork-inventory-and-release-checks). Keep public release blocked until the pilot and full checks pass.
+
+## Phase 10 · Featured Pokémon and higher-resolution artwork
+
+- [x] Switch between six featured Pokémon on the homepage. Keep the full profile, artwork viewer, favorites and team actions accessible.
+- [x] Browse all nine generations by region, starter trio and personal catch count.
+- [x] Audit larger stills and report actual print dimensions. Of 225 improvements, 29 qualify for the high-resolution gallery. The total is 555 of 1,025.
+- [x] Verify any media pairs staged for the Worker against private approvals before enabling playback.
+- [ ] Replace the 470 remaining smaller stills with verified high-resolution sources and clear permissions for public use.
+- [ ] Test approved GIF playback with real artwork, including reduced motion and slow connections.
+- [ ] Complete physical phone and desktop checks, including synced passkeys, before public launch.
+
+### Acceptance walkthrough
+
+1. Choose Pikachu and save a favorite. Switch to Lapras and confirm its name, art, profile link, type badges and stats change together. Revisit Pikachu and check the favorite.
+2. Open **Browse by generation**, choose Paldea and follow a starter to its profile. Mark it caught and confirm the count changes on the homepage.
+3. Search the gallery for Bulbasaur. Check that the 1,450 × 1,338 print fits without stretching. Set the minimum to 2,048 and confirm it drops out.
+4. Run the automated checks and both [media checks](../README.md#artwork-inventory-and-release-checks). Leave the cloud deployment private while media approval and physical device tests remain open.
 
 ## Next milestones
 
