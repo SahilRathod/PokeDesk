@@ -1,5 +1,7 @@
 # PokeDesk roadmap
 
+See the [Adventure roadmap](adventure-roadmap.md) for proposed Phases 11–15, including trainer accounts, cross-device saves and Beacon Trail.
+
 ## Phase 1 · Foundation
 
 - [x] Set up the Next.js App Router, TypeScript and a locked dependency tree.
